@@ -416,14 +416,14 @@ div[class*="st-key-project_editorial_hero"] {
 .am-hero-compact {
     position: relative;
     overflow: hidden;
-    min-height: 185px;
+    min-height: 215px;
     border-radius: 16px;
     border: 1px solid var(--dashboard-border);
     background-color: #FFFFFF;
     background-repeat: no-repeat;
     background-position: right 65%;
     background-size: cover;
-    padding: 1.5rem 2.2rem;
+    padding: 1.65rem 2.2rem;
     margin-bottom: 1.15rem;
     box-shadow: none;
     display: flex;
@@ -433,7 +433,22 @@ div[class*="st-key-project_editorial_hero"] {
 .am-hero-compact-content {
     position: relative;
     z-index: 2;
-    max-width: 600px;
+    max-width: 640px;
+}
+/* Soft Mint Reset Map Button */
+div[class*="st-key-btn_reset_map_zoom"] button {
+    background-color: #E6F7F5 !important;
+    color: #019F90 !important;
+    border: 1px solid #019F90 !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    min-height: 2.2rem !important;
+    padding: 0.25rem 0.9rem !important;
+}
+div[class*="st-key-btn_reset_map_zoom"] button:hover {
+    background-color: #CCFBF1 !important;
+    color: #008276 !important;
+    border-color: #008276 !important;
 }
 .am-hero-compact-title {
     font-family: "Plus Jakarta Sans", Inter, sans-serif;

@@ -189,13 +189,22 @@ def hero_banner(
     subtitle: str = "Analisis Pasar Mobil Bekas di DKI Jakarta",
     description: str = "Memahami karakteristik, menemukan pola, dan memprediksi harga mobil bekas dengan pendekatan data science.",
     image_filename: str = "hero-bmw.jpg",
+    bullets: list[str] | None = None,
 ) -> None:
     """Render a compact visual hero banner matching the master reference design."""
     img_path = ASSETS_DIR / image_filename
     bg_style = ""
     if img_path.exists():
         b64 = base64.b64encode(img_path.read_bytes()).decode()
-        bg_style = f"background-image: linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.92) 40%, rgba(255,255,255,0.50) 70%, rgba(255,255,255,0.15) 100%), url('data:image/jpeg;base64,{b64}');"
+        bg_style = f"background-image: linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.94) 46%, rgba(255,255,255,0.52) 72%, rgba(255,255,255,0.12) 100%), url('data:image/jpeg;base64,{b64}');"
+
+    bullets_html = ""
+    if bullets:
+        items = "".join(f"<li>{b}</li>" for b in bullets)
+        bullets_html = (
+            f'<ul style="margin:0.5rem 0 0; padding-left:1.15rem; font-size:0.84rem; '
+            f'color:#334155; line-height:1.5; list-style:disc;">{items}</ul>'
+        )
 
     st.markdown(
         f"""
@@ -204,6 +213,7 @@ def hero_banner(
                 <div class="am-hero-compact-title">{title}</div>
                 <div class="am-hero-compact-subtitle">{subtitle}</div>
                 <div class="am-hero-compact-desc">{description}</div>
+                {bullets_html}
             </div>
         </div>
         """,

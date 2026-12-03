@@ -24,7 +24,6 @@ from src.modeling import get_feature_importance, load_model_metadata
 from src.styles import apply_theme
 from src.ui import format_km, format_rupiah_compact
 from src.ui_components import (
-    insight_card,
     page_header,
     section_card,
 )
@@ -84,54 +83,53 @@ seg2_row = seg_summary[seg_summary["market_segment"].eq("Segmen 2")]
 seg2_pct = (float(seg2_row["listings"].iloc[0]) / float(seg_summary["listings"].sum()) * 100) if (not seg2_row.empty and seg_summary["listings"].sum() > 0) else 55.8
 
 # ---------------------------------------------------------------------------
-# Bagian 1: 4 Temuan Kunci Kuantitatif
+# Bagian 1: 4 Temuan Kunci Kuantitatif (Stat-First Hook Cards, Rata 100% CSS Grid)
 # ---------------------------------------------------------------------------
 with section_card("Temuan Kunci Pasar Mobil Bekas DKI Jakarta"):
-    k_cols = st.columns(4, gap="small")
+    hook_cards = [
+        {
+            "stat": f"{top_loc_pct:.1f}%",
+            "title": f"Stok Terpusat di {top_loc.replace('Jakarta ', 'Jak')}",
+            "desc": f"{top_loc_count:,} unit; {top_make} terlaris ({top_make_pct:.1f}%).".replace(",", "."),
+            "accent": "#019F90",
+        },
+        {
+            "stat": f"-{dep_pct:.0f}%",
+            "title": "Hemat di Usia 3-6 Tahun",
+            "desc": f"2018-2021 ({format_rupiah_compact(med_2018_2021)}) vs 2022+ ({format_rupiah_compact(med_2022_plus)}).",
+            "accent": "#10B981",
+        },
+        {
+            "stat": f"R² {best_r2:.2f}",
+            "title": "Akurasi Random Forest",
+            "desc": "Kapasitas CC (42%) & KM (18%) penentu utama.",
+            "accent": "#0D1E38",
+        },
+        {
+            "stat": f"{seg2_pct:.1f}%",
+            "title": "Dominasi Kelas Menengah",
+            "desc": "Segmen Keluarga & Komuter kuasai pasar DKI.",
+            "accent": "#F59E0B",
+        },
+    ]
 
-    with k_cols[0]:
-        insight_card(
-            icon="",
-            headline="Konsentrasi Stok & Likuiditas",
-            body=(
-                f"<b>{top_loc}</b> menampung <b>{top_loc_pct:.1f}% ({top_loc_count:,} unit)</b> stok DKI, "
-                f"dengan <b>{top_make} ({top_make_pct:.1f}%)</b> sebagai merek paling likuid."
-            ).replace(",", "."),
-            variant="info",
-        )
+    cards_html = "".join(
+        f"""
+        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-left:4px solid {c['accent']}; border-radius:12px; padding:0.95rem 1.05rem; display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+                <div style="font-family:'Plus Jakarta Sans',Inter,sans-serif; font-size:1.55rem; font-weight:800; color:{c['accent']}; line-height:1.1; letter-spacing:-0.02em;">{c['stat']}</div>
+                <div style="font-family:'Plus Jakarta Sans',Inter,sans-serif; font-size:0.88rem; font-weight:700; color:#0D1E38; margin-top:0.3rem;">{c['title']}</div>
+            </div>
+            <div style="font-size:0.78rem; color:#475569; margin-top:0.35rem; line-height:1.45;">{c['desc']}</div>
+        </div>
+        """
+        for c in hook_cards
+    )
 
-    with k_cols[1]:
-        insight_card(
-            icon="",
-            headline="Kurva Depresiasi Usia Nyata",
-            body=(
-                f"Mobil keluaran <b>2018-2021</b> (median {format_rupiah_compact(med_2018_2021)}) "
-                f"tercatat <b>{dep_pct:.0f}% lebih hemat</b> dibanding tahun 2022+ ({format_rupiah_compact(med_2022_plus)})."
-            ),
-            variant="success",
-        )
-
-    with k_cols[2]:
-        insight_card(
-            icon="",
-            headline="Penggerak Utama Harga (ML)",
-            body=(
-                f"Model <b>{best_model_name}</b> (R² = <b>{best_r2:.4f}</b>) menemukan dua penentu harga terkuat: "
-                f"<b>{top_feat_1}</b> dan <b>{top_feat_2}</b>."
-            ),
-            variant="info",
-        )
-
-    with k_cols[3]:
-        insight_card(
-            icon="",
-            headline="Dominasi Segmen Menengah",
-            body=(
-                f"Hasil klasterisasi K-Means menunjukkan <b>Segmen 2 (Keluarga & Komuter)</b> "
-                f"menguasai <b>{seg2_pct:.1f}%</b> total pasar mobil bekas DKI Jakarta."
-            ),
-            variant="warning",
-        )
+    st.markdown(
+        f'<div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0.75rem; align-items:stretch;">{cards_html}</div>',
+        unsafe_allow_html=True,
+    )
 
 st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
 

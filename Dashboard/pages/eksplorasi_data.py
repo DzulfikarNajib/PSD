@@ -117,17 +117,20 @@ if "eda_selected_region" not in st.session_state:
 # ---------------------------------------------------------------------------
 # PETA SEBARAN IKLAN DI WILAYAH DKI JAKARTA (Klik & Auto-Zoom)
 # ---------------------------------------------------------------------------
-with section_card("Peta Sebaran Iklan Mobil Bekas di Wilayah DKI Jakarta"):
+with st.container(border=True):
     active_region = st.session_state["eda_selected_region"]
-    map_hdr_c1, map_hdr_c2 = st.columns([3.2, 1], vertical_alignment="center")
-    with map_hdr_c1:
-        st.caption(
-            "Klik langsung salah satu wilayah pada peta untuk melakukan **zoom otomatis** "
-            "dan melihat profil spesifik jumlah iklan, merek, model terbanyak, serta bahan bakar dominan."
+    hdr_c1, hdr_c2 = st.columns([3.2, 1], vertical_alignment="center")
+    with hdr_c1:
+        st.markdown(
+            "<div class='am-section-title' style='margin-bottom:0.2rem;'>Peta Sebaran Iklan Mobil Bekas di Wilayah DKI Jakarta</div>"
+            "<div style='font-size:0.86rem; color:#334155; font-weight:500; margin-bottom:0.65rem;'>"
+            "Klik langsung salah satu wilayah pada peta untuk <b>zoom otomatis</b> &amp; melihat rincian pasarnya."
+            "</div>",
+            unsafe_allow_html=True,
         )
-    with map_hdr_c2:
+    with hdr_c2:
         if active_region != "Semua Wilayah DKI":
-            if st.button("Reset Peta (Semua DKI)", use_container_width=True, key="btn_reset_map_zoom"):
+            if st.button("Reset ke Semua DKI", use_container_width=True, key="btn_reset_map_zoom"):
                 st.session_state["eda_selected_region"] = "Semua Wilayah DKI"
                 st.rerun()
 
@@ -384,21 +387,26 @@ filtered = (
 )
 scope_label = active_region if active_region != "Semua Wilayah DKI" else "DKI Jakarta"
 
-# Filter cepat Transmisi & Bahan Bakar untuk eksplorasi grafik di bawah
+# Filter cepat Transmisi & Bahan Bakar untuk 4 grafik analisis di bawah
 with st.container(border=True):
-    qf_c1, qf_c2, qf_c3 = st.columns([1.2, 1.4, 1.4], vertical_alignment="center")
+    st.markdown(
+        "<div style='font-family:\"Plus Jakarta Sans\",Inter,sans-serif; font-size:0.88rem; font-weight:700; color:#0D1E38; margin-bottom:0.4rem;'>"
+        "Filter 4 Grafik Analisis di Bawah (Sebaran Harga, Top Merek, Proporsi BBM, Usia &amp; KM)</div>",
+        unsafe_allow_html=True,
+    )
+    qf_c1, qf_c2, qf_c3 = st.columns([1.15, 1.15, 1.3], vertical_alignment="center")
     with qf_c1:
-        trans_choice = st.radio(
-            "Filter Transmisi",
+        trans_choice = st.selectbox(
+            "Transmisi",
             ["Semua Transmisi", "Automatic", "Manual"],
-            horizontal=True,
+            index=0,
             key="eda_quick_trans",
         )
     with qf_c2:
-        fuel_choice = st.radio(
-            "Filter Bahan Bakar",
+        fuel_choice = st.selectbox(
+            "Bahan Bakar",
             ["Semua BBM", "Bensin", "Diesel", "Hybrid & Listrik"],
-            horizontal=True,
+            index=0,
             key="eda_quick_fuel",
         )
     if trans_choice != "Semua Transmisi" and "transmission" in filtered.columns:
@@ -408,9 +416,14 @@ with st.container(border=True):
     elif fuel_choice != "Semua BBM" and "fuel_type" in filtered.columns:
         filtered = filtered[filtered["fuel_type"].fillna("").eq(fuel_choice)]
     with qf_c3:
-        st.caption(
-            f"Menampilkan **{len(filtered):,} unit** di **{scope_label}** "
-            f"({trans_choice} · {fuel_choice}).".replace(",", ".")
+        st.markdown(
+            f"""
+            <div style="background:#E6F7F5; border:1px solid #99F6E4; border-radius:10px; padding:0.58rem 0.85rem; margin-top:1.15rem;">
+                <div style="font-size:0.84rem; font-weight:800; color:#019F90;">{len(filtered):,} unit aktif · {scope_label}</div>
+                <div style="font-size:0.75rem; color:#0D1E38; font-weight:600;">{trans_choice} · {fuel_choice}</div>
+            </div>
+            """.replace(",", "."),
+            unsafe_allow_html=True,
         )
 
 if filtered.empty:

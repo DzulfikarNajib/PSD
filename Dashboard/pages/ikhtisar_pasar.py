@@ -1,4 +1,4 @@
-"""Beranda - Project Overview, Data Overview, dan ringkasan visual pasar mobil bekas DKI Jakarta."""
+"""Beranda - Project Overview, Data Overview, navigasi cepat, dan ringkasan visual pasar DKI Jakarta."""
 
 from __future__ import annotations
 
@@ -26,10 +26,21 @@ from src.ui_components import (
 
 apply_theme()
 
+# ---------------------------------------------------------------------------
+# 1. Hero Banner Terpadu (Judul, Latar Belakang & Tujuan tanpa label eksplisit)
+# ---------------------------------------------------------------------------
 hero_banner(
     title="AutoMatch",
     subtitle="Dashboard Analitik Pasar & Kewajaran Harga Mobil Bekas DKI Jakarta",
-    description="Studi berbasis 6.301 iklan terverifikasi di 5 kota administrasi DKI Jakarta dengan segmentasi K-Means dan prediksi Random Forest.",
+    description=(
+        "Harga penawaran mobil bekas di DKI Jakarta sangat bervariasi antarwilayah dan spesifikasi, "
+        "sehingga pembeli membutuhkan acuan terukur untuk menilai kewajaran harga sebuah iklan."
+    ),
+    bullets=[
+        "Memetakan sebaran stok, merek, dan struktur harga pada <b>6.301 iklan</b> di 5 kota DKI Jakarta.",
+        "Mengelompokkan pasar menjadi 4 segmen kendaraan menggunakan <b>K-Means Clustering</b>.",
+        "Mengevaluasi kewajaran harga iklan secara objektif dengan <b>Random Forest Regressor</b>.",
+    ],
 )
 
 archive = load_combined_archive()
@@ -47,42 +58,7 @@ dki_5 = ["Jakarta Selatan", "Jakarta Utara", "Jakarta Pusat", "Jakarta Barat", "
 archive = archive[archive["location_display"].isin(dki_5)].copy()
 
 # ---------------------------------------------------------------------------
-# 1. Project Overview (Poin 1 UAS: Latar Belakang & Tujuan Proyek)
-# ---------------------------------------------------------------------------
-with st.container(border=True):
-    po_c1, po_c2 = st.columns([1.15, 1], gap="large")
-    with po_c1:
-        st.markdown(
-            """
-            <div style="font-family:'Plus Jakarta Sans',Inter,sans-serif; font-size:0.95rem; font-weight:800; color:#0D1E38; margin-bottom:0.3rem;">
-                Latar Belakang Proyek
-            </div>
-            <div style="font-size:0.86rem; color:#475569; line-height:1.55;">
-                Harga penawaran mobil bekas di DKI Jakarta sangat bervariasi antarwilayah, tahun produksi, jarak tempuh, dan kapasitas mesin.
-                Tanpa acuan pasar yang terukur, pembeli sulit menilai apakah harga sebuah iklan masih wajar atau terlalu tinggi.
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with po_c2:
-        st.markdown(
-            """
-            <div style="font-family:'Plus Jakarta Sans',Inter,sans-serif; font-size:0.95rem; font-weight:800; color:#0D1E38; margin-bottom:0.3rem;">
-                Tujuan Analisis
-            </div>
-            <ul style="margin:0; padding-left:1.1rem; font-size:0.86rem; color:#475569; line-height:1.55; list-style:disc;">
-                <li>Memetakan sebaran stok, merek, dan struktur harga di 5 kota DKI Jakarta.</li>
-                <li>Mengelompokkan pasar ke 4 segmen kendaraan menggunakan <b>K-Means Clustering</b>.</li>
-                <li>Memprediksi &amp; mengevaluasi kewajaran harga iklan dengan <b>Random Forest Regressor</b>.</li>
-            </ul>
-            """,
-            unsafe_allow_html=True,
-        )
-
-st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
-
-# ---------------------------------------------------------------------------
-# 2. Data Overview (Poin 2 UAS: 4 KPI Utama)
+# 2. Data Overview (4 KPI Utama)
 # ---------------------------------------------------------------------------
 total_listings = int(archive["listing_id"].nunique() if "listing_id" in archive else len(archive))
 total_makes = int(archive["make"].dropna().replace("", pd.NA).dropna().nunique()) if "make" in archive else 0
@@ -129,10 +105,23 @@ with kpi_cols[3]:
         help_text="Kategori sistem bahan bakar kendaraan di pasar.",
     )
 
-st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
-# 3. Ringkasan Visual Pasar (Data-First Preview)
+# 3. Tombol Navigasi Cepat Rata Penuh (Di bawah KPI, di atas Grafik)
+# ---------------------------------------------------------------------------
+cta_c1, cta_c2 = st.columns(2, gap="medium")
+with cta_c1:
+    if st.button("Jelajahi Eksplorasi Data (EDA)", type="primary", use_container_width=True, key="btn_home_to_eda"):
+        st.switch_page("pages/eksplorasi_data.py")
+with cta_c2:
+    if st.button("Buka Cek Mobil dan Harga", use_container_width=True, key="btn_home_to_cek"):
+        st.switch_page("pages/cek_harga_iklan.py")
+
+st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
+# 4. Ringkasan Visual Pasar (2 Kolom Sejajar dengan Tombol di Atas)
 # ---------------------------------------------------------------------------
 vis_c1, vis_c2 = st.columns(2, gap="medium")
 
@@ -205,12 +194,3 @@ with vis_c2:
             yaxis=dict(title=None, showgrid=False, tickfont=dict(size=11, color="#0D1E38")),
         )
         st.plotly_chart(fig_seg, width="stretch", config={"displayModeBar": False}, key="home_seg_bar")
-
-st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
-cta_c1, cta_c2, _ = st.columns([1.2, 1.2, 1.6], gap="small")
-with cta_c1:
-    if st.button("Jelajahi Eksplorasi Data (EDA)", type="primary", use_container_width=True, key="btn_home_to_eda"):
-        st.switch_page("pages/eksplorasi_data.py")
-with cta_c2:
-    if st.button("Buka Cek Mobil dan Harga", use_container_width=True, key="btn_home_to_cek"):
-        st.switch_page("pages/cek_harga_iklan.py")
