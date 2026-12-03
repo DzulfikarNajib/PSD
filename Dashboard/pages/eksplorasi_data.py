@@ -384,6 +384,39 @@ filtered = (
 )
 scope_label = active_region if active_region != "Semua Wilayah DKI" else "DKI Jakarta"
 
+# Filter cepat Transmisi & Bahan Bakar untuk eksplorasi grafik di bawah
+with st.container(border=True):
+    qf_c1, qf_c2, qf_c3 = st.columns([1.2, 1.4, 1.4], vertical_alignment="center")
+    with qf_c1:
+        trans_choice = st.radio(
+            "Filter Transmisi",
+            ["Semua Transmisi", "Automatic", "Manual"],
+            horizontal=True,
+            key="eda_quick_trans",
+        )
+    with qf_c2:
+        fuel_choice = st.radio(
+            "Filter Bahan Bakar",
+            ["Semua BBM", "Bensin", "Diesel", "Hybrid & Listrik"],
+            horizontal=True,
+            key="eda_quick_fuel",
+        )
+    if trans_choice != "Semua Transmisi" and "transmission" in filtered.columns:
+        filtered = filtered[filtered["transmission"].fillna("").eq(trans_choice)]
+    if fuel_choice == "Hybrid & Listrik" and "fuel_type" in filtered.columns:
+        filtered = filtered[filtered["fuel_type"].isin(["Hybrid", "Listrik"])]
+    elif fuel_choice != "Semua BBM" and "fuel_type" in filtered.columns:
+        filtered = filtered[filtered["fuel_type"].fillna("").eq(fuel_choice)]
+    with qf_c3:
+        st.caption(
+            f"Menampilkan **{len(filtered):,} unit** di **{scope_label}** "
+            f"({trans_choice} · {fuel_choice}).".replace(",", ".")
+        )
+
+if filtered.empty:
+    st.info("Tidak ada unit yang cocok dengan kombinasi filter wilayah, transmisi, dan bahan bakar ini.")
+    st.stop()
+
 # ---------------------------------------------------------------------------
 # Baris 2: (2) Grafik Sebaran Harga & (3) Grafik Top Merek (Interaktif ke Cek Harga)
 # ---------------------------------------------------------------------------
@@ -444,14 +477,16 @@ with row2_c1:
             st.plotly_chart(fig_hist, width="stretch", config={"displayModeBar": False}, key="chart_eda_hist")
 
             under_300_pct = float((priced_f["price"].le(300_000_000)).mean() * 100)
+            plot_med_val = float(plot_prices.median()) if not plot_prices.empty else med_val
+            med_ctx = (
+                f"Median pasar umum (<= P95): <b>{format_rupiah_compact(plot_med_val)}</b> | Keseluruhan: <b>{format_rupiah_compact(med_val)}</b>."
+                if "95" in mode_scope
+                else f"Median keseluruhan: <b>{format_rupiah_compact(med_val)}</b> (50% unit di <b>{format_rupiah_compact(p25_val)} - {format_rupiah_compact(p75_val)}</b>)."
+            )
             insight_card(
-                icon="banknote",
-                headline=f"Insight Harga: 50% Mobil Berada di {format_rupiah_compact(p25_val)} - {format_rupiah_compact(p75_val)}",
-                body=(
-                    f"Nilai tengah harga di {scope_label} adalah <b>{format_rupiah_compact(med_val)}</b>. "
-                    f"Sebanyak <b>{under_300_pct:.1f}% iklan</b> ditawarkan di bawah Rp 300 Juta, menjadikannya "
-                    "segmen paling likuid untuk pembeli mobil keluarga dan komuter harian."
-                ),
+                icon="",
+                headline=f"{under_300_pct:.1f}% Iklan Berada di Bawah Rp 300 Juta",
+                body=f"{med_ctx} Segmen di bawah Rp 300 Jt menjadi pilihan paling likuid.",
                 variant="info",
             )
         else:
@@ -537,11 +572,11 @@ with row2_c2:
             lead_pct = (lead_cnt / len(filtered) * 100) if len(filtered) else 0.0
             lead_med = float(top_makes_df.iloc[0]["median_price"])
             insight_card(
-                icon="tag",
-                headline=f"Insight Merek: {lead_make} Memimpin ({lead_pct:.1f}% Pasar)",
+                icon="",
+                headline=f"{lead_make} Memimpin Pasar ({lead_pct:.1f}% Stok)",
                 body=(
-                    f"<b>{lead_make}</b> memiliki ketersediaan tertinggi ({lead_cnt:,} unit, median <b>{format_rupiah_compact(lead_med)}</b>). "
-                    "Klik batang merek di grafik atau tombol di atas untuk langsung menyaring daftar mobilnya."
+                    f"Tersedia <b>{lead_cnt:,} unit</b> (median <b>{format_rupiah_compact(lead_med)}</b>); "
+                    "klik batang grafik untuk langsung menyaring daftar mobilnya."
                 ).replace(",", "."),
                 variant="success",
             )
@@ -621,26 +656,36 @@ with row3_c1:
         bensin_med = float(bensin_row["median_price"].iloc[0]) if not bensin_row.empty else 0.0
 
         insight_card(
-            icon="zap",
-            headline=f"Insight BBM: Bensin {bensin_pct:.1f}% vs Elektrifikasi {eco_units:,} Unit".replace(",", "."),
+            icon="",
+            headline=f"Elektrifikasi Mencapai {eco_units:,} Unit ({eco_pct:.1f}%)".replace(",", "."),
             body=(
-                f"Mesin <b>Bensin</b> masih mendominasi dengan median harga ekonomis <b>{format_rupiah_compact(bensin_med)}</b>. "
-                f"Namun, unit <b>Hybrid & Listrik</b> telah menyumbang <b>{eco_units:,} iklan ({eco_pct:.1f}%)</b> "
-                "bagi pembeli yang mengincar efisiensi BBM dan bebas ganjil-genap."
-            ).replace(",", "."),
+                f"Unit <b>Bensin</b> mendominasi pada median ekonomis <b>{format_rupiah_compact(bensin_med)}</b>, "
+                "sementara opsi Hybrid dan Listrik mulai signifikan di Jakarta."
+            ),
             variant="warning",
         )
 
 # 5. Grafik Tahun vs Harga & Jarak Tempuh vs Harga (1 Card dengan Pemilih Variabel)
 with row3_c2:
     with section_card(f"Pengaruh Usia & Jarak Tempuh terhadap Harga ({scope_label})"):
-        var_choice = st.radio(
-            "Pilih Variabel Pembanding:",
-            ["Tahun Pembuatan vs Harga", "Jarak Tempuh (KM) vs Harga"],
-            horizontal=True,
-            label_visibility="collapsed",
-            key="eda_scatter_var_toggle",
-        )
+        sc_c1, sc_c2 = st.columns([1.6, 1], vertical_alignment="center")
+        with sc_c1:
+            var_choice = st.radio(
+                "Pilih Variabel Pembanding:",
+                ["Tahun Pembuatan vs Harga", "Jarak Tempuh (KM) vs Harga"],
+                horizontal=True,
+                label_visibility="collapsed",
+                key="eda_scatter_var_toggle",
+            )
+        with sc_c2:
+            color_by_fuel = st.checkbox("Warna per BBM", value=False, key="eda_color_by_fuel")
+
+        fuel_color_map = {
+            "Bensin": "#019F90",
+            "Diesel": "#0D1E38",
+            "Hybrid": "#00B8A9",
+            "Listrik": "#F59E0B",
+        }
 
         if "Tahun" in var_choice:
             pair_df = filtered.dropna(subset=["year", "price"]).copy()
@@ -662,12 +707,14 @@ with row3_c2:
                     sample_df,
                     x="year",
                     y="price_jt",
-                    color_discrete_sequence=["#019F90"],
+                    color="fuel_type" if color_by_fuel else None,
+                    color_discrete_map=fuel_color_map if color_by_fuel else None,
+                    color_discrete_sequence=["#019F90"] if not color_by_fuel else None,
                     render_mode="svg",
-                    labels={"year": "Tahun Pembuatan", "price_jt": "Harga (Juta Rp)"},
+                    labels={"year": "Tahun Pembuatan", "price_jt": "Harga (Juta Rp)", "fuel_type": "BBM"},
                     hover_data={"make": True, "model": True, "year": True, "price_jt": ":.0f"},
                 )
-                fig_rel.update_traces(marker=dict(size=5, opacity=0.45), name="Listing")
+                fig_rel.update_traces(marker=dict(size=5, opacity=0.45))
                 fig_rel.add_trace(
                     go.Scatter(
                         x=trend_df["year"],
@@ -694,12 +741,11 @@ with row3_c2:
                 save_pct = ((med_new - med_mid) / med_new * 100) if med_new > 0 else 0.0
 
                 insight_card(
-                    icon="calendar",
-                    headline=f"Insight Usia: Mobil Tahun 2018-2021 Lebih Hemat {save_pct:.0f}%",
+                    icon="",
+                    headline=f"Keluaran 2018-2021 Lebih Hemat {save_pct:.0f}% dari Tahun 2022+",
                     body=(
-                        f"Median harga mobil tahun 2022 ke atas mencapai <b>{format_rupiah_compact(med_new)}</b>, "
-                        f"sedangkan keluaran <b>2018-2021</b> turun ke <b>{format_rupiah_compact(med_mid)}</b>. "
-                        "Rentang usia 3-6 tahun ini adalah titik paling bernilai untuk menghindari depresiasi awal."
+                        f"Median turun dari <b>{format_rupiah_compact(med_new)}</b> ke <b>{format_rupiah_compact(med_mid)}</b>; "
+                        "usia 3-6 tahun menawarkan titik paling bernilai."
                     ),
                     variant="info",
                 )
@@ -728,12 +774,14 @@ with row3_c2:
                     sample_km,
                     x="km_rb",
                     y="price_jt",
-                    color_discrete_sequence=["#00B8A9"],
+                    color="fuel_type" if color_by_fuel else None,
+                    color_discrete_map=fuel_color_map if color_by_fuel else None,
+                    color_discrete_sequence=["#00B8A9"] if not color_by_fuel else None,
                     render_mode="svg",
-                    labels={"km_rb": "Jarak Tempuh (Ribu KM)", "price_jt": "Harga (Juta Rp)"},
+                    labels={"km_rb": "Jarak Tempuh (Ribu KM)", "price_jt": "Harga (Juta Rp)", "fuel_type": "BBM"},
                     hover_data={"make": True, "model": True, "km_rb": ":.0f", "price_jt": ":.0f"},
                 )
-                fig_km.update_traces(marker=dict(size=5, opacity=0.45), name="Listing")
+                fig_km.update_traces(marker=dict(size=5, opacity=0.45))
                 fig_km.add_trace(
                     go.Scatter(
                         x=trend_km["km_bin"],
@@ -760,12 +808,11 @@ with row3_c2:
                 high_km_med = float(pair_km[pair_km["mileage_km"].gt(100_000)]["price"].median()) if pair_km["mileage_km"].gt(100_000).any() else 0.0
 
                 insight_card(
-                    icon="gauge",
-                    headline=f"Insight Odometer: Median Pasar {format_km(med_km_all)}",
+                    icon="",
+                    headline=f"Median Odometer Pasar: {format_km(med_km_all)}",
                     body=(
-                        f"Mobil dengan jarak tempuh di bawah 50.000 km memiliki median harga <b>{format_rupiah_compact(low_km_med)}</b>, "
-                        f"dan turun menjadi <b>{format_rupiah_compact(high_km_med)}</b> setelah melewati 100.000 km. "
-                        "Incar unit di kisaran 40.000-70.000 km untuk keseimbangan harga dan kondisi mekanis."
+                        f"Median harga turun dari <b>{format_rupiah_compact(low_km_med)}</b> (< 50 rb km) "
+                        f"ke <b>{format_rupiah_compact(high_km_med)}</b> (> 100 rb km)."
                     ),
                     variant="success",
                 )

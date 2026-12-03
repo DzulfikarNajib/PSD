@@ -416,15 +416,15 @@ div[class*="st-key-project_editorial_hero"] {
 .am-hero-compact {
     position: relative;
     overflow: hidden;
-    min-height: 280px;
+    min-height: 185px;
     border-radius: 16px;
     border: 1px solid var(--dashboard-border);
     background-color: #FFFFFF;
     background-repeat: no-repeat;
     background-position: right 65%;
     background-size: cover;
-    padding: 2.4rem 2.6rem;
-    margin-bottom: 1.5rem;
+    padding: 1.5rem 2.2rem;
+    margin-bottom: 1.15rem;
     box-shadow: none;
     display: flex;
     flex-direction: column;

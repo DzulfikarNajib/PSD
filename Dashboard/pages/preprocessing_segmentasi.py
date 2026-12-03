@@ -130,11 +130,11 @@ with col_steps:
     with section_card("Aturan & Langkah Pembersihan Aktual"):
         st.markdown(
             f"""
-            - **Filter Wilayah DKI Jakarta**: Membatasi cakupan hanya pada 5 kota administrasi (*Jakarta Selatan, Utara, Pusat, Barat, Timur*). **{audit.get('outside_dki_rows_removed', 851):,} listing** di luar DKI Jakarta dieliminasi.
-            - **Deduplikasi Listing**: Menghapus duplikat iklan snapshot berulang berdasarkan `listing_id` kanonis. Sebanyak **{audit.get('duplicate_rows_removed', 3352):,} baris** duplikat dibersihkan.
-            - **Penyaringan Outlier Harga**: Menyingkirkan indikasi uang muka (TDP/angsuran) dengan harga **< Rp 30 Juta ({audit.get('low_price_rows_removed', 57):,} unit)** serta harga ekstrem **> Rp 30 Miliar ({audit.get('high_price_rows_removed', 2):,} unit)**.
-            - **Rekayasa Fitur Odometer (`mileage_km`)**: Mengonversi rentang teks OLX (misal *20.000-25.000 km*) menjadi titik tengah numerik (*22.500 km*).
-            - **Inferensi Kapasitas Mesin (`engine_cc`)**: Mengisi nilai CC kosong dari angka liter pada varian judul iklan (misal *1.5 G* menjadi *1.500 cc*). Sebanyak **{audit.get('engine_cc_from_variant_rows', 217):,} nilai** berhasil diperkirakan.
+            - **Deduplikasi (`listing_id`)**: Menghapus **{audit.get('duplicate_rows_removed', 3352):,} baris** snapshot berulang.
+            - **Filter 5 Kota DKI Jakarta**: Mengeliminasi **{audit.get('outside_dki_rows_removed', 851):,} listing** di luar DKI Jakarta.
+            - **Penyaringan Outlier Harga**: Menghapus **< Rp 30 Jt ({audit.get('low_price_rows_removed', 57):,} unit)** & **> Rp 30 M ({audit.get('high_price_rows_removed', 2):,} unit)**.
+            - **Rekayasa Odometer (`mileage_km`)**: Mengonversi rentang teks OLX ke titik tengah numerik (mis. *20-25 rb* -> *22.500 km*).
+            - **Inferensi Kapasitas Mesin (`engine_cc`)**: Mengisi **{audit.get('engine_cc_from_variant_rows', 217):,} nilai** kosong dari angka liter judul iklan.
             """.replace(",", ".")
         )
 
@@ -272,6 +272,30 @@ with col_prof:
         ].rename(columns={"market_segment": "Segmen", "listings": "Unit"})
 
         st.dataframe(show_summary, hide_index=True, width="stretch")
+        st.caption("Angka Tahun dan KM di tabel adalah nilai **median** tiap klaster (Segmen 4 banyak berisi unit koleksi/baru 0 km).")
+
+        # Interaktif: pilih segmen untuk melihat 3 contoh mobil nyata dari klaster tersebut
+        seg_choice = st.selectbox(
+            "Lihat 3 Contoh Mobil Nyata per Segmen:",
+            ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"],
+            index=1,
+            key="prep_seg_example_sel",
+        )
+        seg_ex_df = segmented[segmented["market_segment"].eq(seg_choice)].dropna(subset=["price"]).head(3)
+        if not seg_ex_df.empty:
+            ex_lines = []
+            for _, ex in seg_ex_df.iterrows():
+                yr_s = int(ex["year"]) if pd.notna(ex.get("year")) else "-"
+                ex_lines.append(
+                    f"<b>{ex.get('make', '')} {ex.get('model', '')} ({yr_s})</b> · "
+                    f"{format_rupiah_compact(ex['price'])} · {format_km(ex.get('mileage_km', 0))}"
+                )
+            st.markdown(
+                "<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.55rem 0.8rem;font-size:0.78rem;color:#334155;line-height:1.6;'>"
+                + "<br>".join(ex_lines)
+                + "</div>",
+                unsafe_allow_html=True,
+            )
 
         st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
         for _, s_row in summary.iterrows():
@@ -367,13 +391,25 @@ if models_dict:
     holdout_list = metadata.get("holdout_predictions", [])
     holdout_df = pd.DataFrame(holdout_list) if isinstance(holdout_list, list) and holdout_list else pd.DataFrame()
 
+    eval_scope = st.radio(
+        "Skala Tampilan Grafik Evaluasi:",
+        ["Semua Data Uji (Termasuk Supercar)", "Pasar Umum (<= Rp 1 Miliar)"],
+        horizontal=True,
+        key="eval_holdout_scope",
+    )
+    plot_holdout = (
+        holdout_df[holdout_df["actual"].le(1_000_000_000)].copy()
+        if ("<= Rp 1 Miliar" in eval_scope and not holdout_df.empty and "actual" in holdout_df)
+        else holdout_df
+    )
+
     col_scatter, col_residual = st.columns(2, gap="medium")
 
     with col_scatter:
         with section_card("Actual vs Predicted (Data Uji 20%)"):
-            if not holdout_df.empty and "actual" in holdout_df and "predicted" in holdout_df:
-                act_m = holdout_df["actual"] / 1_000_000_000
-                pred_m = holdout_df["predicted"] / 1_000_000_000
+            if not plot_holdout.empty and "actual" in plot_holdout and "predicted" in plot_holdout:
+                act_m = plot_holdout["actual"] / 1_000_000_000
+                pred_m = plot_holdout["predicted"] / 1_000_000_000
                 max_val = max(float(act_m.quantile(0.99)), float(pred_m.quantile(0.99))) * 1.05
 
                 fig_avp = go.Figure()
@@ -411,10 +447,10 @@ if models_dict:
 
     with col_residual:
         with section_card("Residual Plot (Sebaran Galat Prediksi)"):
-            if not holdout_df.empty and "actual" in holdout_df and "predicted" in holdout_df:
-                residuals = holdout_df["actual"] - holdout_df["predicted"]
+            if not plot_holdout.empty and "actual" in plot_holdout and "predicted" in plot_holdout:
+                residuals = plot_holdout["actual"] - plot_holdout["predicted"]
                 res_jt = residuals / 1_000_000
-                pred_jt = holdout_df["predicted"] / 1_000_000
+                pred_jt = plot_holdout["predicted"] / 1_000_000
 
                 fig_res = go.Figure()
                 fig_res.add_trace(
@@ -490,8 +526,9 @@ if models_dict:
             comp_df = pd.DataFrame(rows_comp)
             st.dataframe(comp_df, hide_index=True, width="stretch")
             st.caption(
-                f"**{best_model_name}** unggul signifikan dibanding model parametrik Linear Regression karena mampu "
-                f"menangkap interaksi non-linear antara kapasitas mesin (CC), usia kendaraan, dan depresiasi merek mewah."
+                f"**{best_model_name}** unggul dibanding Linear Regression karena menangkap interaksi non-linear CC, usia, dan merek. "
+                "Imputasi & One-Hot Encoding berjalan di dalam scikit-learn `Pipeline` setelah split 80/20 (bebas data leakage); "
+                "selisih RMSE vs MAE dipicu outlier supercar bernilai miliaran."
             )
 
     with st.expander("Opsi Pemeliharaan: Latih & Evaluasi Ulang Model", expanded=False):

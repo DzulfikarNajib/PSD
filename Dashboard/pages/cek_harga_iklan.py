@@ -164,7 +164,7 @@ def _row_to_feature_dict(row: pd.Series) -> dict:
     }
 
 
-# Tangkap prefill dari halaman Eksplorasi Data (klik Peta atau klik Top Merek)
+# Tangkap prefill dari halaman Eksplorasi Data atau Kesimpulan
 if "prefill_cek_region" in st.session_state:
     st.session_state["cek_region_sel"] = st.session_state.pop("prefill_cek_region")
     st.session_state["cek_input_mode"] = "Cari Mobil Sesuai Budget"
@@ -172,6 +172,10 @@ if "prefill_cek_region" in st.session_state:
 if "prefill_cek_make" in st.session_state:
     st.session_state["cek_make_sel"] = st.session_state.pop("prefill_cek_make")
     st.session_state["cek_budget_slider"] = (30, 1500)
+    st.session_state["cek_input_mode"] = "Cari Mobil Sesuai Budget"
+
+if "prefill_cek_budget" in st.session_state:
+    st.session_state["cek_budget_slider"] = st.session_state.pop("prefill_cek_budget")
     st.session_state["cek_input_mode"] = "Cari Mobil Sesuai Budget"
 
 # Inisialisasi default dari baris nyata pertama di archive
@@ -253,6 +257,27 @@ with col_input:
             )
 
             if not pool.empty:
+                sort_opt = st.selectbox(
+                    "Urutkan Hasil:",
+                    ["Urutan Default", "Harga Termurah", "KM Terendah", "Tahun Terbaru", "Paling Good Deal"],
+                    index=0,
+                    key="cek_sort_by",
+                )
+                if sort_opt == "Harga Termurah":
+                    pool = pool.sort_values("price", ascending=True)
+                elif sort_opt == "KM Terendah":
+                    pool = pool.sort_values("mileage_km", ascending=True, na_position="last")
+                elif sort_opt == "Tahun Terbaru":
+                    pool = pool.sort_values("year", ascending=False, na_position="last")
+                elif sort_opt == "Paling Good Deal":
+                    med_map = archive.groupby(["make", "model"])["price"].median()
+                    pool["_ref_med"] = [
+                        med_map.get((mk, md), pr)
+                        for mk, md, pr in zip(pool["make"], pool["model"], pool["price"])
+                    ]
+                    pool["_deal_pct"] = (pool["price"] - pool["_ref_med"]) / pool["_ref_med"].replace(0, 1)
+                    pool = pool.sort_values("_deal_pct", ascending=True)
+
                 pool_disp = pool.head(50).copy().reset_index(drop=True)
                 pool_disp["option_label"] = (
                     pool_disp["make"].astype(str)
@@ -602,13 +627,26 @@ with col_result:
                 st.caption("Belum ada listing pembanding serupa di pasar.")
 
         with res_sub2:
+            nego_pct = st.slider(
+                "Simulasi Harga Tawar (Negosiasi %)",
+                min_value=-25,
+                max_value=10,
+                value=0,
+                step=1,
+                format="%d%%",
+                key="cek_nego_slider",
+                help="Geser ke kiri untuk mensimulasikan penawaran lebih rendah dari harga iklan.",
+            )
+            sim_price = asking_price * (1 + nego_pct / 100.0)
             fig_barometer = price_deviation_barometer(
-                asking_price=asking_price,
+                asking_price=sim_price,
                 median_price=comp_median if comp_median else (ml_estimate or asking_price),
                 p25=comp_p25,
                 p75=comp_p75,
             )
             st.plotly_chart(fig_barometer, width="stretch", config={"displayModeBar": False}, key="chart_cek_gauge")
+            if nego_pct != 0:
+                st.caption(f"Simulasi harga tawar ({nego_pct:+d}%): **{format_rupiah(sim_price)}**")
 
         st.markdown("<hr style='margin:0.65rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
         if status_label == "Harga Wajar":
@@ -659,3 +697,18 @@ if not comparables.empty:
                 hide_index=True,
                 width="stretch",
             )
+            comp_opts = [
+                f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])}"
+                for _, r in comparables.head(10).iterrows()
+            ]
+            if comp_opts:
+                pick_comp = st.selectbox(
+                    "Bandingkan langsung salah satu unit di atas:",
+                    comp_opts,
+                    index=0,
+                    key="cek_comp_pick",
+                )
+                if st.button("Analisis Mobil Pembanding Ini", use_container_width=True, key="btn_pick_comp"):
+                    chosen_comp_row = comparables.head(10).iloc[comp_opts.index(pick_comp)]
+                    st.session_state["check_selected_features"] = _row_to_feature_dict(chosen_comp_row)
+                    st.rerun()

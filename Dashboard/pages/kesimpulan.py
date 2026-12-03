@@ -173,9 +173,24 @@ with section_card("Panduan Strategi Beli Berdasarkan Rentang Budget (Data Aktual
 
     st.dataframe(pd.DataFrame(tier_rows), hide_index=True, width="stretch")
 
-    cta_c1, _ = st.columns([1.3, 2.7])
-    with cta_c1:
-        if st.button("Terapkan Budget Anda di Cek Mobil dan Harga", type="primary", use_container_width=True, key="btn_kesimpulan_to_cek"):
+    tier_c1, tier_c2 = st.columns([1.4, 1.2], vertical_alignment="center")
+    tier_budget_map = {
+        "Ekonomis (< Rp 150 Jt)": (30, 150),
+        "Menengah (Rp 150 - 350 Jt)": (150, 350),
+        "Menengah Atas (Rp 350 - 750 Jt)": (350, 750),
+        "Premium & Koleksi (> Rp 750 Jt)": (750, 5000),
+    }
+    with tier_c1:
+        chosen_tier = st.selectbox(
+            "Pilih Kategori Budget untuk Langsung Dicari:",
+            list(tier_budget_map.keys()),
+            index=1,
+            label_visibility="collapsed",
+            key="kesimpulan_tier_sel",
+        )
+    with tier_c2:
+        if st.button(f"Cari Mobil {chosen_tier}", type="primary", use_container_width=True, key="btn_kesimpulan_to_cek"):
+            st.session_state["prefill_cek_budget"] = tier_budget_map[chosen_tier]
             st.switch_page("pages/cek_harga_iklan.py")
 
 st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
@@ -183,18 +198,17 @@ st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
 # ---------------------------------------------------------------------------
 # Bagian 3: Strategi Negosiasi & Keterbatasan Data (2 Kolom Ringkas)
 # ---------------------------------------------------------------------------
-col_strat, col_lim = st.columns([1.2, 1], gap="medium")
+col_strat, col_lim = st.columns([1.15, 1], gap="medium")
 
 with col_strat:
     with section_card("Strategi Negosiasi & Penetapan Harga"):
         st.markdown(
             f"""
-            <div style="font-size:0.86rem; color:#334155; line-height:1.65;">
-                <p style="margin-bottom:0.55rem;"><b>Untuk Pembeli (Patokan Nego P25 - Median):</b><br>
-                Gunakan angka <b>Median Pembanding</b> di halaman <i>Cek Mobil dan Harga</i> sebagai batas atas negosiasi. Jika harga iklan melampaui P75 (+8% di atas pasar), minta potongan harga kecuali unit memiliki riwayat servis resmi lengkap dan odometer rendah.</p>
-                <p style="margin-bottom:0;"><b>Untuk Penjual &amp; Diler (Percepatan Turnover):</b><br>
-                Memasang harga penawaran mendekati estimasi <b>Random Forest</b> (MAE {format_rupiah_compact(best_mae)}) dan mencantumkan angka odometer secara transparan mempercepat peluang transaksi dibanding harga spekulatif di atas P75.</p>
-            </div>
+            <ul style="margin:0; padding-left:1.1rem; font-size:0.85rem; color:#334155; line-height:1.6; list-style:disc;">
+                <li><b>Pembeli (Patokan P25-Median):</b> Jadikan median pembanding sebagai batas atas negosiasi; tawar jika harga di atas P75 (+8%).</li>
+                <li><b>Good Deal:</b> Iklan di bawah P25 layak diprioritaskan setelah verifikasi dokumen dan riwayat servis.</li>
+                <li><b>Penjual &amp; Diler:</b> Pasang harga mendekati estimasi Random Forest (MAE {format_rupiah_compact(best_mae)}) untuk mempercepat transaksi.</li>
+            </ul>
             """,
             unsafe_allow_html=True,
         )
@@ -203,11 +217,11 @@ with col_lim:
     with section_card("Batasan Data & Metodologi"):
         st.markdown(
             """
-            <div style="font-size:0.84rem; color:#475569; line-height:1.6;">
-                <p style="margin-bottom:0.45rem;"><b>1. Harga Penawaran vs Transaksi Final:</b> Data berasal dari harga iklan daring (OLX), bukan harga deal akhir setelah negosiasi lapangan (umumnya turun 3-8%).</p>
-                <p style="margin-bottom:0.45rem;"><b>2. Khusus 5 Kota DKI Jakarta:</b> Analisis tidak mencakup wilayah penyangga Bodetabek sehingga profil harga segmen premium lebih tinggi dibanding rata-rata nasional.</p>
-                <p style="margin-bottom:0;"><b>3. Variabel Fisik Non-Tabular:</b> Estimasi AI tidak melihat kondisi cat, riwayat tabrak/banjir, atau status pajak kendaraan. Inspeksi fisik tetap wajib sebelum transaksi.</p>
-            </div>
+            <ul style="margin:0; padding-left:1.1rem; font-size:0.84rem; color:#475569; line-height:1.6; list-style:disc;">
+                <li><b>Harga Iklan vs Deal:</b> Data berasal dari penawaran daring (OLX), bukan harga final setelah negosiasi (umumnya turun 3-8%).</li>
+                <li><b>Cakupan DKI Jakarta:</b> Khusus 5 kota administrasi tanpa wilayah penyangga Bodetabek.</li>
+                <li><b>Benchmark Statistik:</b> Estimasi AI adalah acuan awal dan tidak menggantikan inspeksi fisik kendaraan.</li>
+            </ul>
             """,
             unsafe_allow_html=True,
         )

@@ -400,15 +400,14 @@ def price_deviation_barometer(
 
     sign_prefix = "+" if pct_diff > 0 else ""
     fig = go.Figure(go.Indicator(
-        mode="gauge+number",
+        mode="gauge",
         value=gauge_val,
-        number={
-            "suffix": "%",
-            "font": {"size": 26, "family": "Plus Jakarta Sans, sans-serif", "color": TEXT},
-            "valueformat": ".0f",
-        },
         title={
-            "text": f"<b>{status_text}</b><br><span style='font-size:0.82rem; color:{bar_color}; font-weight:700;'>{sign_prefix}{pct_diff:.1f}% vs median</span>",
+            "text": (
+                f"<b>{status_text}</b><br>"
+                f"<span style='font-size:1.35rem; color:{bar_color}; font-weight:800;'>{sign_prefix}{pct_diff:.1f}%</span>"
+                f"<br><span style='font-size:0.75rem; color:#64748B;'>vs median pasar</span>"
+            ),
             "font": {"size": 13, "family": "Inter, sans-serif", "color": TEXT},
         },
         gauge={
