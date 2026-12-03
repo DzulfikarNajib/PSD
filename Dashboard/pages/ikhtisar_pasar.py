@@ -44,7 +44,7 @@ def _load_bmw_bg_css() -> str:
     )
 
 
-def _svg_line_sparkline(values: list[float], width: int = 112, height: int = 44) -> str:
+def _svg_line_sparkline(values: list[float], width: int = 152, height: int = 56) -> str:
     """Build a crisp inline SVG area-line sparkline from real numerical values."""
     if len(values) < 2:
         return ""
@@ -76,7 +76,7 @@ def _svg_line_sparkline(values: list[float], width: int = 112, height: int = 44)
     )
 
 
-def _svg_bar_sparkline(values: list[float], width: int = 112, height: int = 44) -> str:
+def _svg_bar_sparkline(values: list[float], width: int = 152, height: int = 56) -> str:
     """Build a crisp inline SVG mini bar chart from real brand counts."""
     if not values:
         return ""
@@ -122,8 +122,8 @@ home_css = (
     ".am-home-city-right{text-align:right;flex-shrink:0;}"
     ".am-home-city-cnt{font-size:0.8rem;font-weight:700;color:#0D1E38;line-height:1.2;}"
     ".am-home-city-pct{display:inline-block;margin-top:0.1rem;padding:0.08rem 0.42rem;border-radius:999px;background:#E6F7F5;color:#008276;font-size:0.68rem;font-weight:700;}"
-    ".am-home-kpi-stack{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:0.75rem;}"
-    ".am-home-kpi{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:0.95rem 1.15rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;}"
+    ".am-home-kpi-stack{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:0.25rem;}"
+    ".am-home-kpi{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:0.95rem 1.15rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;}"
     ".am-home-kpi-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.88rem;font-weight:700;color:#0D1E38;line-height:1.25;}"
     ".am-home-kpi-sub{font-size:0.74rem;color:#64748B;margin-bottom:0.45rem;}"
     ".am-home-kpi-val{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.55rem;font-weight:800;color:#0D1E38;letter-spacing:-0.025em;line-height:1.1;margin-bottom:0.35rem;}"
@@ -300,7 +300,7 @@ with top_right:
                 '</div>'
             )
             st.markdown(cta_text_html, unsafe_allow_html=True)
-            if st.button("Jelajahi Eksplorasi Data", type="primary", use_container_width=True, key="btn_home_to_eda"):
+            if st.button("Jelajahi Analisis Pasar", type="primary", use_container_width=True, key="btn_home_to_eda"):
                 st.switch_page("pages/eksplorasi_data.py")
             if st.button("Buka Cek Mobil dan Harga", type="secondary", use_container_width=True, key="btn_home_to_cek"):
                 st.switch_page("pages/cek_harga_iklan.py")
@@ -362,7 +362,7 @@ with top_right:
             )
             apply_chart_theme(fig_yr)
             fig_yr.update_layout(
-                height=245,
+                height=305,
                 margin=dict(l=8, r=8, t=14, b=8),
                 xaxis=dict(title=None, showgrid=False, tickfont=dict(size=11, color="#0D1E38")),
                 yaxis=dict(title=None, showgrid=True, gridcolor="#F1F5F9", range=[0, max_yr_u * 1.18]),
@@ -411,7 +411,7 @@ with top_right:
             )
             apply_chart_theme(fig_seg)
             fig_seg.update_layout(
-                height=245,
+                height=305,
                 margin=dict(l=8, r=105, t=10, b=8),
                 xaxis=dict(title=None, showgrid=True, gridcolor="#F1F5F9", range=[0, max_s * 1.48]),
                 yaxis=dict(title=None, showgrid=False, tickfont=dict(size=11, color="#0D1E38")),
@@ -457,7 +457,7 @@ with bot_left:
                     top_model=("model", lambda s: s.mode().iloc[0] if not s.mode().empty else "-"),
                 )
                 .sort_values("unit", ascending=False)
-                .head(6)
+                .head(7)
             )
             rows_html = []
             for idx, r in enumerate(top_m_df.itertuples(index=False)):
@@ -484,12 +484,12 @@ with bot_left:
                 '<thead><tr><th>Merek</th><th>Model Terbanyak</th><th>Median Harga</th><th>Stok Unit</th><th>Status</th></tr></thead>'
                 '<tbody>' + "".join(rows_html) + '</tbody></table>'
             )
-            footer_txt = f"Menampilkan 6 merek teratas dari {total_makes} merek di DKI Jakarta"
+            footer_txt = f"Menampilkan 7 merek teratas dari {total_makes} merek di DKI Jakarta"
         else:
             valid_cars = archive.dropna(subset=["make", "model", "price", "year"]).copy()
             valid_cars = valid_cars[valid_cars["price"] > 0]
             asc_flag = tbl_mode == "Paling Terjangkau"
-            car_top = valid_cars.sort_values("price", ascending=asc_flag).head(6)
+            car_top = valid_cars.sort_values("price", ascending=asc_flag).head(7)
             rows_html = []
             for r in car_top.itertuples(index=False):
                 mk = str(r.make)
@@ -515,7 +515,7 @@ with bot_left:
                 '<tbody>' + "".join(rows_html) + '</tbody></table>'
             )
             mode_label = "termurah" if asc_flag else "termahal"
-            footer_txt = f"Menampilkan 6 unit {mode_label} dari {total_listings:,} iklan DKI Jakarta".replace(",", ".")
+            footer_txt = f"Menampilkan 7 unit {mode_label} dari {total_listings:,} iklan DKI Jakarta".replace(",", ".")
 
         st.markdown(table_html, unsafe_allow_html=True)
         ft_l, ft_r = st.columns([1.4, 1], gap="small")

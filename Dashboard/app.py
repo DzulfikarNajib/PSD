@@ -46,7 +46,7 @@ p_beranda = st.Page(
 )
 p_eksplorasi = st.Page(
     "pages/eksplorasi_data.py",
-    title="Eksplorasi Data",
+    title="Analisis Pasar",
     url_path="eksplorasi-data",
     icon=":material/bar_chart:",
 )
@@ -86,7 +86,7 @@ else:
 
 nav_items = [
     (p_beranda, "Beranda", ":material/home:", "beranda"),
-    (p_eksplorasi, "Eksplorasi Data", ":material/bar_chart:", "eksplorasi"),
+    (p_eksplorasi, "Analisis Pasar", ":material/bar_chart:", "eksplorasi"),
     (p_preproc, "Data & Model", ":material/tune:", "data_model"),
     (p_cek_harga, "Cek Mobil dan Harga", ":material/search_check:", "cek_harga"),
     (p_kesimpulan, "Kesimpulan & Rekomendasi", ":material/fact_check:", "kesimpulan"),

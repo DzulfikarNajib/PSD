@@ -640,11 +640,19 @@ h1, h2, h3, h4 {
 [data-testid="stHorizontalBlock"] {
     align-items: stretch !important;
 }
+[data-testid="stColumn"] {
+    display: flex !important;
+    flex-direction: column !important;
+}
 [data-testid="stColumn"] > div[data-testid="stVerticalBlock"] {
+    flex: 1 1 auto !important;
     height: 100% !important;
 }
-[data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"] {
+[data-testid="stColumn"] [data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"] {
     height: 100% !important;
+    flex: 1 1 auto !important;
 }
 [data-testid="stColumn"] [data-testid="stElementContainer"]:has(.am-insight-card),
 [data-testid="stColumn"] [data-testid="stMarkdownContainer"]:has(.am-insight-card),
