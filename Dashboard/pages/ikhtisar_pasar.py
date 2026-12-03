@@ -29,18 +29,20 @@ apply_theme()
 # ---------------------------------------------------------------------------
 # 1. Hero Banner Terpadu (Judul, Latar Belakang & Tujuan tanpa label eksplisit)
 # ---------------------------------------------------------------------------
+hero_desc_html = (
+    "Harga penawaran mobil bekas di DKI Jakarta sangat bervariasi antarwilayah dan spesifikasi, "
+    "sehingga pembeli membutuhkan acuan terukur untuk menilai kewajaran harga sebuah iklan."
+    '<ul style="margin:0.5rem 0 0; padding-left:1.15rem; font-size:0.84rem; color:#334155; line-height:1.5; list-style:disc;">'
+    "<li>Memetakan sebaran stok, merek, dan struktur harga pada <b>6.301 iklan</b> di 5 kota DKI Jakarta.</li>"
+    "<li>Mengelompokkan pasar menjadi 4 segmen kendaraan menggunakan <b>K-Means Clustering</b>.</li>"
+    "<li>Mengevaluasi kewajaran harga iklan secara objektif dengan <b>Random Forest Regressor</b>.</li>"
+    "</ul>"
+)
+
 hero_banner(
     title="AutoMatch",
     subtitle="Dashboard Analitik Pasar & Kewajaran Harga Mobil Bekas DKI Jakarta",
-    description=(
-        "Harga penawaran mobil bekas di DKI Jakarta sangat bervariasi antarwilayah dan spesifikasi, "
-        "sehingga pembeli membutuhkan acuan terukur untuk menilai kewajaran harga sebuah iklan."
-    ),
-    bullets=[
-        "Memetakan sebaran stok, merek, dan struktur harga pada <b>6.301 iklan</b> di 5 kota DKI Jakarta.",
-        "Mengelompokkan pasar menjadi 4 segmen kendaraan menggunakan <b>K-Means Clustering</b>.",
-        "Mengevaluasi kewajaran harga iklan secara objektif dengan <b>Random Forest Regressor</b>.",
-    ],
+    description=hero_desc_html,
 )
 
 archive = load_combined_archive()

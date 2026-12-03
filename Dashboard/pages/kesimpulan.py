@@ -89,7 +89,7 @@ with section_card("Temuan Kunci Pasar Mobil Bekas DKI Jakarta"):
     hook_cards = [
         {
             "stat": f"{top_loc_pct:.1f}%",
-            "title": f"Stok Terpusat di {top_loc.replace('Jakarta ', 'Jak')}",
+            "title": f"Stok Terpusat di {top_loc}",
             "desc": f"{top_loc_count:,} unit; {top_make} terlaris ({top_make_pct:.1f}%).".replace(",", "."),
             "accent": "#019F90",
         },
@@ -114,15 +114,15 @@ with section_card("Temuan Kunci Pasar Mobil Bekas DKI Jakarta"):
     ]
 
     cards_html = "".join(
-        f"""
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-left:4px solid {c['accent']}; border-radius:12px; padding:0.95rem 1.05rem; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-                <div style="font-family:'Plus Jakarta Sans',Inter,sans-serif; font-size:1.55rem; font-weight:800; color:{c['accent']}; line-height:1.1; letter-spacing:-0.02em;">{c['stat']}</div>
-                <div style="font-family:'Plus Jakarta Sans',Inter,sans-serif; font-size:0.88rem; font-weight:700; color:#0D1E38; margin-top:0.3rem;">{c['title']}</div>
-            </div>
-            <div style="font-size:0.78rem; color:#475569; margin-top:0.35rem; line-height:1.45;">{c['desc']}</div>
-        </div>
-        """
+        (
+            f'<div style="background:#FFFFFF; border:1px solid #E2E8F0; border-left:4px solid {c["accent"]}; border-radius:12px; padding:0.95rem 1.05rem; display:flex; flex-direction:column; justify-content:space-between;">'
+            f'<div>'
+            f'<div style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif; font-size:1.55rem; font-weight:800; color:{c["accent"]}; line-height:1.1; letter-spacing:-0.02em;">{c["stat"]}</div>'
+            f'<div style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif; font-size:0.88rem; font-weight:700; color:#0D1E38; margin-top:0.3rem;">{c["title"]}</div>'
+            f'</div>'
+            f'<div style="font-size:0.78rem; color:#475569; margin-top:0.35rem; line-height:1.45;">{c["desc"]}</div>'
+            f'</div>'
+        )
         for c in hook_cards
     )
 

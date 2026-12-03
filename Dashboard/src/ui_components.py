@@ -206,19 +206,16 @@ def hero_banner(
             f'color:#334155; line-height:1.5; list-style:disc;">{items}</ul>'
         )
 
-    st.markdown(
-        f"""
-        <div class="am-hero-compact" style="{bg_style}">
-            <div class="am-hero-compact-content">
-                <div class="am-hero-compact-title">{title}</div>
-                <div class="am-hero-compact-subtitle">{subtitle}</div>
-                <div class="am-hero-compact-desc">{description}</div>
-                {bullets_html}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    hero_html = (
+        f'<div class="am-hero-compact" style="{bg_style}">'
+        f'<div class="am-hero-compact-content">'
+        f'<div class="am-hero-compact-title">{title}</div>'
+        f'<div class="am-hero-compact-subtitle">{subtitle}</div>'
+        f'<div class="am-hero-compact-desc">{description}</div>'
+        f'{bullets_html}'
+        f'</div></div>'
     )
+    st.markdown(hero_html, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
