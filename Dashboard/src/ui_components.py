@@ -409,14 +409,10 @@ def price_deviation_barometer(
     fig = go.Figure(go.Indicator(
         mode="gauge",
         value=gauge_val,
-        domain={"x": [0, 1], "y": [0.02, 0.65]},
+        domain={"x": [0.04, 0.96], "y": [0.04, 0.94]},
         title={
-            "text": (
-                f"<b>{status_text}</b><br>"
-                f"<span style='font-size:1.35rem; color:{bar_color}; font-weight:800;'>{sign_prefix}{pct_diff:.1f}%</span>"
-                f"<br><span style='font-size:0.75rem; color:#64748B;'>vs median pasar</span>"
-            ),
-            "font": {"size": 13, "family": "Inter, sans-serif", "color": TEXT},
+            "text": status_text,
+            "font": {"size": 1, "color": "rgba(0,0,0,0)"},
         },
         gauge={
             "axis": {"range": [0, 100], "visible": False},
@@ -436,10 +432,45 @@ def price_deviation_barometer(
         },
     ))
     fig.update_layout(
-        height=215,
-        margin=dict(l=14, r=14, t=54, b=8),
+        height=242,
+        margin=dict(l=10, r=10, t=12, b=8),
         paper_bgcolor=WHITE,
         font=dict(family="Inter, sans-serif"),
+        annotations=[
+            dict(
+                x=0.5,
+                y=0.38,
+                xref="paper",
+                yref="paper",
+                text=f"<b>{status_text}</b>",
+                showarrow=False,
+                xanchor="center",
+                yanchor="middle",
+                font=dict(size=14, color=TEXT, family="Plus Jakarta Sans, Inter, sans-serif"),
+            ),
+            dict(
+                x=0.5,
+                y=0.22,
+                xref="paper",
+                yref="paper",
+                text=f"<b>{sign_prefix}{pct_diff:.1f}%</b>",
+                showarrow=False,
+                xanchor="center",
+                yanchor="middle",
+                font=dict(size=24, color=bar_color, family="Plus Jakarta Sans, Inter, sans-serif"),
+            ),
+            dict(
+                x=0.5,
+                y=0.09,
+                xref="paper",
+                yref="paper",
+                text="vs median pasar",
+                showarrow=False,
+                xanchor="center",
+                yanchor="middle",
+                font=dict(size=11, color="#64748B", family="Inter, sans-serif"),
+            ),
+        ],
     )
     return fig
 

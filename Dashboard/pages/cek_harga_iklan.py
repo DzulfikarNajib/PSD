@@ -658,11 +658,6 @@ with col_result:
             )
 
         with res_sub2:
-            st.markdown(
-                "<div style='font-size:0.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:0.15rem;'>"
-                "Barometer Posisi Harga</div>",
-                unsafe_allow_html=True,
-            )
             fig_barometer = price_deviation_barometer(
                 asking_price=asking_price,
                 median_price=comp_median if comp_median else (ml_estimate or asking_price),
