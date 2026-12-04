@@ -658,26 +658,18 @@ with col_result:
             )
 
         with res_sub2:
-            nego_pct = st.slider(
-                "Simulasi Harga Tawar (Negosiasi %)",
-                min_value=-25,
-                max_value=10,
-                value=0,
-                step=1,
-                format="%d%%",
-                key="cek_nego_slider",
-                help="Geser ke kiri untuk mensimulasikan penawaran lebih rendah dari harga iklan.",
+            st.markdown(
+                "<div style='font-size:0.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.02em;margin-bottom:0.15rem;'>"
+                "Barometer Posisi Harga</div>",
+                unsafe_allow_html=True,
             )
-            sim_price = asking_price * (1 + nego_pct / 100.0)
             fig_barometer = price_deviation_barometer(
-                asking_price=sim_price,
+                asking_price=asking_price,
                 median_price=comp_median if comp_median else (ml_estimate or asking_price),
                 p25=comp_p25,
                 p75=comp_p75,
             )
             st.plotly_chart(fig_barometer, width="stretch", config={"displayModeBar": False}, key="chart_cek_gauge")
-            if nego_pct != 0:
-                st.caption(f"Simulasi harga tawar ({nego_pct:+d}%): **{format_rupiah(sim_price)}**")
 
 # Isi slot Pembanding Pasar Sejenis di dalam kartu kiri yang sama (semua unit tanpa batas)
 if input_mode == "Cari Mobil Sesuai Budget":
@@ -701,7 +693,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                 disp_c[cols_to_show].rename(columns={"model": "Model", "location_display": "Wilayah"}),
                 hide_index=True,
                 width="stretch",
-                height=340,
+                height=260,
             )
             comp_opts = [
                 f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])} · {r.get('location_display','')}"

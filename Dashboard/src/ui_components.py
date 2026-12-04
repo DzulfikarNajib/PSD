@@ -409,6 +409,7 @@ def price_deviation_barometer(
     fig = go.Figure(go.Indicator(
         mode="gauge",
         value=gauge_val,
+        domain={"x": [0, 1], "y": [0.02, 0.65]},
         title={
             "text": (
                 f"<b>{status_text}</b><br>"
@@ -435,8 +436,8 @@ def price_deviation_barometer(
         },
     ))
     fig.update_layout(
-        height=200,
-        margin=dict(l=14, r=14, t=48, b=8),
+        height=215,
+        margin=dict(l=14, r=14, t=54, b=8),
         paper_bgcolor=WHITE,
         font=dict(family="Inter, sans-serif"),
     )
