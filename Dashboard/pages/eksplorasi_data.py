@@ -155,7 +155,7 @@ def _svg_city_bars(reg_df_all: pd.DataFrame, selected_city: str) -> str:
         bh = max(8.0, (float(r.listing_count) / max_v) * (h - 24.0))
         x = 3.0 + i * (bw + gap)
         y = h - 16.0 - bh
-        is_hi = (selected_city == "Semua Wilayah DKI" and i == 0) or (r.region == selected_city)
+        is_hi = (selected_city == "Semua Wilayah DKI") or (r.region == selected_city)
         fill = "#019F90" if is_hi else "#CBD5E1"
         lbl = short_map.get(r.region, r.region[:5])
         txt_fill = "#0D1E38" if is_hi else "#475569"
@@ -434,8 +434,8 @@ with top_r:
         + '</div>'
         f'<div style="margin:0.15rem 0;">{city_svg}</div>'
         '<div class="am-eda-mini-foot">'
-        f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#019F90;"></span>Merek Tersedia</span><b>{reg_makes} Merek</b></div>'
-        f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#0D1E38;"></span>Variasi Model</span><b>{reg_models} Model</b></div>'
+        f'<div class="am-eda-leg-row"><span class="am-eda-mini-sub">Merek Tersedia</span><b>{reg_makes} Merek</b></div>'
+        f'<div class="am-eda-leg-row"><span class="am-eda-mini-sub">Variasi Model</span><b>{reg_models} Model</b></div>'
         '</div>'
         '</div>'
     )
