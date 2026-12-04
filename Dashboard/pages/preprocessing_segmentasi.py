@@ -252,10 +252,6 @@ with col_pca:
             yaxis=dict(title=f"PCA-2 ({exp_var[1]*100:.1f}%)", showgrid=True, gridcolor="#F1F5F9"),
         )
         st.plotly_chart(fig_pca, width="stretch", config={"displayModeBar": False}, key="chart_pca_scatter")
-        st.caption(
-            f"Proyeksi PCA 2D mereduksi 4 dimensi fitur (Harga, Tahun, Odometer, CC) dengan total varians terjelaskan "
-            f"**{(exp_var[0]+exp_var[1])*100:.1f}%**. Pengelompokan warna murni berasal dari algoritma K-Means (Unsupervised Learning)."
-        )
 
         # Interaktif: pilih segmen untuk melihat 3 contoh mobil nyata tepat di bawah grafik PCA 2D
         seg_choice = st.selectbox(
@@ -294,7 +290,11 @@ with col_prof:
         ].rename(columns={"market_segment": "Segmen", "listings": "Unit"})
 
         st.dataframe(show_summary, hide_index=True, width="stretch")
-        st.caption("Angka Tahun dan KM di tabel adalah nilai **median** tiap klaster (Segmen 4 banyak berisi unit koleksi/baru 0 km).")
+        st.caption(
+            f"Angka Tahun & KM adalah nilai **median** tiap klaster (Segmen 4 banyak berisi unit baru/koleksi 0 km). "
+            f"Proyeksi PCA 2D mereduksi 4 fitur (Harga, Tahun, Odometer, CC) dengan varians terjelaskan "
+            f"**{(exp_var[0]+exp_var[1])*100:.1f}%** murni dari K-Means (Unsupervised Learning)."
+        )
 
         st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
         for _, s_row in summary.iterrows():

@@ -44,24 +44,26 @@ eda_css = (
     ".am-eda-strip-ico{width:30px;height:30px;border-radius:8px;background:#E6F7F5;display:flex;align-items:center;justify-content:center;flex-shrink:0;}"
     ".am-eda-strip-val{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.94rem;font-weight:800;color:#0D1E38;line-height:1.15;white-space:nowrap;}"
     ".am-eda-strip-lbl{font-size:0.7rem;color:#64748B;line-height:1.2;}"
-    ".am-eda-mini{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:0.95rem 1.05rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;}"
-    "[data-testid='stColumn']:has(.am-eda-mini) [data-testid='stElementContainer']:has(.am-eda-mini),"
-    "[data-testid='stColumn']:has(.am-eda-mini) [data-testid='stMarkdownContainer']:has(.am-eda-mini){height:100% !important;}"
-    ".am-eda-mini-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;margin-bottom:0.45rem;}"
-    ".am-eda-mini-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.86rem;font-weight:700;color:#0D1E38;line-height:1.25;}"
+    ".am-eda-mini{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:0.95rem 1.05rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:0.45rem;box-sizing:border-box;}"
+    ".am-eda-grid2x2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:0.8rem;height:100%;}"
+    "[data-testid='stColumn']:has(.am-eda-grid2x2) [data-testid='stElementContainer']:has(.am-eda-grid2x2),"
+    "[data-testid='stColumn']:has(.am-eda-grid2x2) [data-testid='stMarkdownContainer']:has(.am-eda-grid2x2){height:100% !important;flex:1 1 auto !important;}"
+    ".am-eda-mini-top{display:flex;justify-content:space-between;align-items:flex-start;gap:0.4rem;margin-bottom:0.25rem;}"
+    ".am-eda-mini-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.88rem;font-weight:700;color:#0D1E38;line-height:1.25;}"
     ".am-eda-mini-sub{font-size:0.72rem;color:#64748B;line-height:1.25;}"
-    ".am-eda-mini-big{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.35rem;font-weight:800;color:#0D1E38;letter-spacing:-0.02em;}"
+    ".am-eda-mini-big{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.4rem;font-weight:800;color:#0D1E38;letter-spacing:-0.02em;line-height:1.15;}"
+    ".am-eda-mini-foot{border-top:1px solid #F1F5F9;padding-top:0.4rem;display:flex;flex-direction:column;gap:0.18rem;}"
     ".am-eda-pill{display:inline-block;padding:0.12rem 0.48rem;border-radius:999px;background:#E6F7F5;color:#008276;font-size:0.7rem;font-weight:700;white-space:nowrap;}"
     ".am-eda-prog-row{margin-bottom:0.42rem;}"
     ".am-eda-prog-row:last-child{margin-bottom:0;}"
-    ".am-eda-prog-hdr{display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:0.16rem;}"
+    ".am-eda-prog-hdr{display:flex;justify-content:space-between;font-size:0.74rem;margin-bottom:0.15rem;}"
     ".am-eda-prog-track{width:100%;height:6px;background:#F1F5F9;border-radius:999px;overflow:hidden;}"
     ".am-eda-prog-fill{height:100%;border-radius:999px;}"
-    ".am-eda-leg-row{display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;padding:0.18rem 0;}"
+    ".am-eda-leg-row{display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;padding:0.16rem 0;}"
     ".am-eda-leg-l{display:flex;align-items:center;gap:0.4rem;color:#334155;font-weight:500;}"
     ".am-eda-dot{width:8px;height:8px;border-radius:999px;flex-shrink:0;}"
-    ".am-eda-filter-lbl{font-size:0.875rem;font-weight:400;color:#0D1E38;line-height:1.4;margin-bottom:0.32rem;}"
-    ".am-eda-filter-status{height:2.5rem;display:flex;align-items:center;justify-content:center;gap:0.45rem;background:#E6F7F5;border:1px solid #019F90;border-radius:10px;padding:0 0.85rem;text-align:center;box-sizing:border-box;white-space:nowrap;}"
+    ".am-eda-filter-lbl{font-size:0.875rem;font-weight:400;color:#0D1E38;line-height:1.45;margin-bottom:0.25rem;}"
+    ".am-eda-filter-status{height:2.45rem;display:flex;align-items:center;justify-content:center;gap:0.4rem;background:#E6F7F5;border:1px solid #019F90;border-radius:10px;padding:0 0.75rem;text-align:center;box-sizing:border-box;white-space:nowrap;}"
     ".am-eda-card-hdr{margin-bottom:0.45rem;}"
     ".am-eda-card-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.02rem;font-weight:700;color:#0D1E38;letter-spacing:-0.015em;line-height:1.25;}"
     ".am-eda-card-takeaway{font-size:0.77rem;color:#475569;margin-top:0.14rem;line-height:1.4;}"
@@ -137,9 +139,9 @@ def _svg_city_bars(reg_df_all: pd.DataFrame, selected_city: str) -> str:
         return ""
     ordered = reg_df_all.sort_values("listing_count", ascending=False)
     max_v = float(ordered["listing_count"].max()) or 1.0
-    w, h = 190, 58
+    w, h = 210, 72
     n = len(ordered)
-    gap = 8.0
+    gap = 9.0
     bw = (w - gap * (n - 1) - 6.0) / n
     bars = []
     short_map = {
@@ -150,42 +152,43 @@ def _svg_city_bars(reg_df_all: pd.DataFrame, selected_city: str) -> str:
         "Jakarta Timur": "Jaktim",
     }
     for i, r in enumerate(ordered.itertuples(index=False)):
-        bh = max(6.0, (float(r.listing_count) / max_v) * (h - 20.0))
+        bh = max(8.0, (float(r.listing_count) / max_v) * (h - 24.0))
         x = 3.0 + i * (bw + gap)
-        y = h - 14.0 - bh
+        y = h - 16.0 - bh
         is_hi = (selected_city == "Semua Wilayah DKI" and i == 0) or (r.region == selected_city)
         fill = "#019F90" if is_hi else "#CBD5E1"
         lbl = short_map.get(r.region, r.region[:5])
+        txt_fill = "#0D1E38" if is_hi else "#475569"
         bars.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="4" fill="{fill}"/>')
         bars.append(
             f'<text x="{x + bw / 2:.1f}" y="{h - 2:.1f}" text-anchor="middle" '
-            f'font-size="9" font-family="Inter,sans-serif" fill="#475569" font-weight="600">{lbl}</text>'
+            f'font-size="10.5" font-family="Inter,sans-serif" fill="{txt_fill}" font-weight="700">{lbl}</text>'
         )
     return f'<svg width="100%" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg">' + "".join(bars) + "</svg>"
 
 
 def _svg_mini_donut(items: list[tuple[str, float, str]], center_pct: str, center_lbl: str) -> str:
     """Crisp inline SVG donut chart untuk kartu Komposisi BBM di grid 2x2."""
-    size = 86
+    size = 104
     cx = cy = size / 2
-    r = 33
+    r = 40
     circ = 2 * math.pi * r
     segs = []
     offset = 0.0
     for _, pct, color in items:
         dash = max(0.0, (pct / 100.0) * circ)
         segs.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="11" '
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="13" '
             f'stroke-dasharray="{dash:.2f} {circ:.2f}" stroke-dashoffset="{-offset:.2f}" '
             f'transform="rotate(-90 {cx} {cy})"/>'
         )
         offset += dash
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#F1F5F9" stroke-width="11"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#F1F5F9" stroke-width="13"/>'
         + "".join(segs)
-        + f'<text x="{cx}" y="{cy - 1}" text-anchor="middle" font-size="12" font-weight="800" fill="#0D1E38" font-family="Plus Jakarta Sans,sans-serif">{center_pct}</text>'
-        f'<text x="{cx}" y="{cy + 11}" text-anchor="middle" font-size="8.5" fill="#64748B" font-family="Inter,sans-serif">{html.escape(center_lbl)}</text>'
+        + f'<text x="{cx}" y="{cy - 1}" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0D1E38" font-family="Plus Jakarta Sans,sans-serif">{center_pct}</text>'
+        f'<text x="{cx}" y="{cy + 13}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#64748B" font-family="Inter,sans-serif">{html.escape(center_lbl)}</text>'
         '</svg>'
     )
 
@@ -242,10 +245,12 @@ reg_agg["lon"] = reg_agg["region"].map(lambda r: centers.get(r, (-6.2, 106.84))[
 # Hitung data wilayah terpilih
 if active_region == "Semua Wilayah DKI":
     reg_df = archive.copy()
-    reg_title = "Semua Wilayah DKI"
+    reg_title = "Seluruh DKI (5 Kota)"
+    reg_strip_lbl = "DKI (5 Kota)"
 else:
     reg_df = archive[archive["location_display"].eq(active_region)].copy()
     reg_title = active_region
+    reg_strip_lbl = active_region
 
 reg_total = len(reg_df)
 reg_share = (reg_total / len(archive) * 100.0) if len(archive) else 0.0
@@ -293,7 +298,7 @@ with top_l:
             strip_html = (
                 '<div class="am-eda-strip">'
                 f'<div class="am-eda-strip-item"><div class="am-eda-strip-ico">{pin_ico}</div>'
-                f'<div><div class="am-eda-strip-val">{html.escape(reg_title)}</div><div class="am-eda-strip-lbl">Wilayah Aktif</div></div></div>'
+                f'<div><div class="am-eda-strip-val">{html.escape(reg_strip_lbl)}</div><div class="am-eda-strip-lbl">Wilayah Aktif</div></div></div>'
                 f'<div class="am-eda-strip-item"><div class="am-eda-strip-ico">{car_ico}</div>'
                 f'<div><div class="am-eda-strip-val">{reg_total:,} Unit</div><div class="am-eda-strip-lbl">{reg_share:.1f}% pangsa DKI</div></div></div>'.replace(",", ".")
                 + f'<div class="am-eda-strip-item"><div class="am-eda-strip-ico">{bn_ico}</div>'
@@ -415,129 +420,129 @@ with top_l:
                     st.rerun()
 
 with top_r:
-    # Grid 2x2 Profil Wilayah Terpilih (Phoenix right-quadrant style)
-    q1_l, q1_r = st.columns(2, gap="medium")
+    # Grid 2x2 Profil Wilayah Terpilih dalam 1 CSS Grid agar keempat kartu sama tinggi & bebas ruang bolong
+    city_svg = _svg_city_bars(reg_agg, active_region)
+    card1_html = (
+        '<div class="am-eda-mini">'
+        '<div>'
+        '<div class="am-eda-mini-top">'
+        '<div><div class="am-eda-mini-title">Stok &amp; Pangsa Wilayah</div>'
+        f'<div class="am-eda-mini-sub">{html.escape(reg_title)}</div></div>'
+        f'<span class="am-eda-pill">{reg_share:.1f}% DKI</span>'
+        '</div>'
+        f'<div class="am-eda-mini-big">{reg_total:,} Unit</div>'.replace(",", ".")
+        + '</div>'
+        f'<div style="margin:0.15rem 0;">{city_svg}</div>'
+        '<div class="am-eda-mini-foot">'
+        f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#019F90;"></span>Merek Tersedia</span><b>{reg_makes} Merek</b></div>'
+        f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#0D1E38;"></span>Variasi Model</span><b>{reg_models} Model</b></div>'
+        '</div>'
+        '</div>'
+    )
 
-    with q1_l:
-        city_svg = _svg_city_bars(reg_agg, active_region)
-        card1_html = (
-            '<div class="am-eda-mini">'
-            '<div>'
-            '<div class="am-eda-mini-top">'
-            '<div><div class="am-eda-mini-title">Stok &amp; Pangsa Wilayah</div>'
-            f'<div class="am-eda-mini-sub">{html.escape(reg_title)}</div></div>'
-            f'<span class="am-eda-pill">{reg_share:.1f}% DKI</span>'
-            '</div>'
-            f'<div class="am-eda-mini-big">{reg_total:,} Unit</div>'.replace(",", ".")
-            + '</div>'
-            f'<div style="margin:0.45rem 0 0.35rem;">{city_svg}</div>'
-            '<div>'
-            f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#019F90;"></span>Merek Tersedia</span><b>{reg_makes} Merek</b></div>'
-            f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#0D1E38;"></span>Variasi Model</span><b>{reg_models} Model</b></div>'
-            '</div>'
+    top_models_s = (
+        reg_df.assign(full_model=reg_df["make"].fillna("") + " " + reg_df["model"].fillna(""))
+        ["full_model"]
+        .str.strip()
+        .value_counts()
+        .head(5)
+    )
+    max_m_cnt = float(top_models_s.iloc[0]) if not top_models_s.empty else 1.0
+    prog_rows = []
+    bar_cols = ["#019F90", "#0D1E38", "#00B8A9", "#38D9A9", "#64748B"]
+    for idx_m, (m_name, m_cnt) in enumerate(top_models_s.items()):
+        w_pct = max(8.0, float(m_cnt) / max_m_cnt * 100.0)
+        m_esc = html.escape(str(m_name))
+        cnt_s = f"{int(m_cnt):,}".replace(",", ".")
+        c_hex = bar_cols[idx_m % len(bar_cols)]
+        prog_rows.append(
+            '<div class="am-eda-prog-row">'
+            f'<div class="am-eda-prog-hdr"><span style="font-weight:600;color:#0D1E38;">{idx_m + 1}. {m_esc}</span>'
+            f'<span style="font-weight:700;color:#019F90;">{cnt_s} unit</span></div>'
+            f'<div class="am-eda-prog-track"><div class="am-eda-prog-fill" style="width:{w_pct:.0f}%;background:{c_hex};"></div></div>'
             '</div>'
         )
-        st.markdown(card1_html, unsafe_allow_html=True)
 
-    with q1_r:
-        top_models_s = (
-            reg_df.assign(full_model=reg_df["make"].fillna("") + " " + reg_df["model"].fillna(""))
-            ["full_model"]
-            .str.strip()
-            .value_counts()
-            .head(4)
+    card2_html = (
+        '<div class="am-eda-mini" style="justify-content:flex-start;gap:0.65rem;">'
+        '<div class="am-eda-mini-top" style="margin-bottom:0;">'
+        '<div><div class="am-eda-mini-title">Model Terbanyak</div>'
+        f'<div class="am-eda-mini-sub">Top 5 di {html.escape(reg_title)}</div></div>'
+        '<span class="am-eda-pill">Populer</span>'
+        '</div>'
+        '<div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;">'
+        + "".join(prog_rows)
+        + '</div>'
+        '</div>'
+    )
+
+    f_cnts = reg_df["fuel_type"].dropna().value_counts()
+    f_tot = int(f_cnts.sum()) if not f_cnts.empty else 1
+    f_palette = {"Bensin": "#019F90", "Diesel": "#0D1E38", "Hybrid": "#00B8A9", "Listrik": "#38D9A9"}
+    donut_items = []
+    leg_rows_f = []
+    for f_name, f_val in f_cnts.head(4).items():
+        fpct = float(f_val) / f_tot * 100.0
+        fcol = f_palette.get(str(f_name), "#94A3B8")
+        donut_items.append((str(f_name), fpct, fcol))
+        leg_rows_f.append(
+            f'<div class="am-eda-leg-row">'
+            f'<span class="am-eda-leg-l"><span class="am-eda-dot" style="background:{fcol};"></span>{html.escape(str(f_name))}</span>'
+            f'<b>{fpct:.1f}%</b></div>'
         )
-        max_m_cnt = float(top_models_s.iloc[0]) if not top_models_s.empty else 1.0
-        prog_rows = []
-        bar_cols = ["#019F90", "#0D1E38", "#00B8A9", "#64748B"]
-        for idx_m, (m_name, m_cnt) in enumerate(top_models_s.items()):
-            w_pct = max(8.0, float(m_cnt) / max_m_cnt * 100.0)
-            m_esc = html.escape(str(m_name))
-            cnt_s = f"{int(m_cnt):,}".replace(",", ".")
-            c_hex = bar_cols[idx_m % len(bar_cols)]
-            prog_rows.append(
-                '<div class="am-eda-prog-row">'
-                f'<div class="am-eda-prog-hdr"><span style="font-weight:600;color:#0D1E38;">{m_esc}</span>'
-                f'<span style="font-weight:700;color:#019F90;">{cnt_s} unit</span></div>'
-                f'<div class="am-eda-prog-track"><div class="am-eda-prog-fill" style="width:{w_pct:.0f}%;background:{c_hex};"></div></div>'
-                '</div>'
-            )
+    top_f_name = str(f_cnts.index[0]) if not f_cnts.empty else "-"
+    top_f_pct = (float(f_cnts.iloc[0]) / f_tot * 100.0) if not f_cnts.empty else 0.0
+    donut_svg = _svg_mini_donut(donut_items, f"{top_f_pct:.0f}%", top_f_name)
 
-        card2_html = (
-            '<div class="am-eda-mini">'
-            '<div>'
-            '<div class="am-eda-mini-top">'
-            '<div><div class="am-eda-mini-title">Model Terbanyak</div>'
-            f'<div class="am-eda-mini-sub">Top 4 di {html.escape(reg_title)}</div></div>'
-            '<span class="am-eda-pill">Populer</span>'
-            '</div>'
-            '</div>'
-            '<div style="margin-top:0.25rem;">' + "".join(prog_rows) + '</div>'
-            '</div>'
-        )
-        st.markdown(card2_html, unsafe_allow_html=True)
+    card3_html = (
+        '<div class="am-eda-mini">'
+        '<div class="am-eda-mini-top">'
+        '<div><div class="am-eda-mini-title">Komposisi Bahan Bakar</div>'
+        f'<div class="am-eda-mini-sub">{html.escape(reg_title)}</div></div>'
+        '</div>'
+        '<div style="display:flex;align-items:center;gap:0.85rem;flex:1;">'
+        f'{donut_svg}'
+        '<div style="flex:1;min-width:0;">' + "".join(leg_rows_f) + '</div>'
+        '</div>'
+        '</div>'
+    )
 
-    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
-    q2_l, q2_r = st.columns(2, gap="medium")
+    tr_cnts = reg_df["transmission"].dropna().value_counts() if "transmission" in reg_df.columns else pd.Series(dtype=int)
+    tr_tot = int(tr_cnts.sum()) if not tr_cnts.empty else 1
+    auto_pct = (float(tr_cnts.get("Automatic", 0)) / tr_tot * 100.0) if tr_tot else 0.0
+    man_pct = max(0.0, 100.0 - auto_pct)
+    reg_med_yr = int(reg_df["year"].dropna().median()) if not reg_df["year"].dropna().empty else 2021
+    reg_med_km = float(reg_df["mileage_km"].dropna().median()) if not reg_df["mileage_km"].dropna().empty else 0.0
 
-    with q2_l:
-        f_cnts = reg_df["fuel_type"].dropna().value_counts()
-        f_tot = int(f_cnts.sum()) if not f_cnts.empty else 1
-        f_palette = {"Bensin": "#019F90", "Diesel": "#0D1E38", "Hybrid": "#00B8A9", "Listrik": "#38D9A9"}
-        donut_items = []
-        leg_rows_f = []
-        for f_name, f_val in f_cnts.head(4).items():
-            fpct = float(f_val) / f_tot * 100.0
-            fcol = f_palette.get(str(f_name), "#94A3B8")
-            donut_items.append((str(f_name), fpct, fcol))
-            leg_rows_f.append(
-                f'<div class="am-eda-leg-row">'
-                f'<span class="am-eda-leg-l"><span class="am-eda-dot" style="background:{fcol};"></span>{html.escape(str(f_name))}</span>'
-                f'<b>{fpct:.1f}%</b></div>'
-            )
-        top_f_name = str(f_cnts.index[0]) if not f_cnts.empty else "-"
-        top_f_pct = (float(f_cnts.iloc[0]) / f_tot * 100.0) if not f_cnts.empty else 0.0
-        donut_svg = _svg_mini_donut(donut_items, f"{top_f_pct:.0f}%", top_f_name)
+    card4_html = (
+        '<div class="am-eda-mini">'
+        '<div>'
+        '<div class="am-eda-mini-top">'
+        '<div><div class="am-eda-mini-title">Harga &amp; Transmisi</div>'
+        f'<div class="am-eda-mini-sub">P25-P75: {format_rupiah_compact(reg_p25)} - {format_rupiah_compact(reg_p75)}</div></div>'
+        '</div>'
+        f'<div class="am-eda-mini-big" style="color:#019F90;">{format_rupiah_compact(reg_med_price)}</div>'
+        '<div class="am-eda-mini-sub">Median harga penawaran</div>'
+        '</div>'
+        '<div>'
+        '<div style="display:flex;width:100%;height:8px;border-radius:999px;overflow:hidden;background:#E2E8F0;margin-bottom:0.32rem;">'
+        f'<div style="width:{auto_pct:.1f}%;background:#019F90;"></div>'
+        f'<div style="width:{man_pct:.1f}%;background:#0D1E38;"></div>'
+        '</div>'
+        f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#019F90;"></span>Automatic</span><b>{auto_pct:.1f}%</b></div>'
+        f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#0D1E38;"></span>Manual</span><b>{man_pct:.1f}%</b></div>'
+        '</div>'
+        '<div class="am-eda-mini-foot">'
+        f'<div class="am-eda-leg-row"><span class="am-eda-mini-sub">Tahun Median</span><b>{reg_med_yr}</b></div>'
+        f'<div class="am-eda-leg-row"><span class="am-eda-mini-sub">Odometer Median</span><b>{format_km(reg_med_km)}</b></div>'
+        '</div>'
+        '</div>'
+    )
 
-        card3_html = (
-            '<div class="am-eda-mini">'
-            '<div class="am-eda-mini-top">'
-            '<div><div class="am-eda-mini-title">Komposisi Bahan Bakar</div>'
-            f'<div class="am-eda-mini-sub">{html.escape(reg_title)}</div></div>'
-            '</div>'
-            f'<div style="display:flex;align-items:center;justify-content:center;margin:0.2rem 0 0.4rem;">{donut_svg}</div>'
-            '<div>' + "".join(leg_rows_f) + '</div>'
-            '</div>'
-        )
-        st.markdown(card3_html, unsafe_allow_html=True)
-
-    with q2_r:
-        tr_cnts = reg_df["transmission"].dropna().value_counts() if "transmission" in reg_df.columns else pd.Series(dtype=int)
-        tr_tot = int(tr_cnts.sum()) if not tr_cnts.empty else 1
-        auto_pct = (float(tr_cnts.get("Automatic", 0)) / tr_tot * 100.0) if tr_tot else 0.0
-        man_pct = max(0.0, 100.0 - auto_pct)
-
-        card4_html = (
-            '<div class="am-eda-mini">'
-            '<div>'
-            '<div class="am-eda-mini-top">'
-            '<div><div class="am-eda-mini-title">Harga &amp; Transmisi</div>'
-            f'<div class="am-eda-mini-sub">P25-P75: {format_rupiah_compact(reg_p25)} - {format_rupiah_compact(reg_p75)}</div></div>'
-            '</div>'
-            f'<div class="am-eda-mini-big" style="color:#019F90;">{format_rupiah_compact(reg_med_price)}</div>'
-            '<div class="am-eda-mini-sub" style="margin-bottom:0.65rem;">Median harga penawaran</div>'
-            '</div>'
-            '<div>'
-            '<div style="display:flex;width:100%;height:10px;border-radius:999px;overflow:hidden;background:#E2E8F0;margin-bottom:0.55rem;">'
-            f'<div style="width:{auto_pct:.1f}%;background:#019F90;"></div>'
-            f'<div style="width:{man_pct:.1f}%;background:#0D1E38;"></div>'
-            '</div>'
-            f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#019F90;"></span>Automatic</span><b>{auto_pct:.1f}%</b></div>'
-            f'<div class="am-eda-leg-row"><span class="am-eda-leg-l"><span class="am-eda-dot" style="background:#0D1E38;"></span>Manual</span><b>{man_pct:.1f}%</b></div>'
-            '</div>'
-            '</div>'
-        )
-        st.markdown(card4_html, unsafe_allow_html=True)
+    st.markdown(
+        '<div class="am-eda-grid2x2">' + card1_html + card2_html + card3_html + card4_html + '</div>',
+        unsafe_allow_html=True,
+    )
 
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
     btn_label_reg = (
@@ -587,11 +592,17 @@ with st.container(border=True, key="eda_filter_bar"):
         filtered = filtered[filtered["fuel_type"].fillna("").eq(fuel_choice)]
 
     with qf_c3:
+        extra_bits = []
+        if trans_choice != "Semua Transmisi":
+            extra_bits.append(trans_choice)
+        if fuel_choice != "Semua BBM":
+            extra_bits.append(fuel_choice)
+        filter_suffix = f" ({' · '.join(extra_bits)})" if extra_bits else ""
         status_pill_html = (
             '<div class="am-eda-filter-lbl">Cakupan Data Aktif</div>'
             '<div class="am-eda-filter-status">'
             f'<span style="font-size:0.82rem;font-weight:800;color:#019F90;">{len(filtered):,} unit aktif</span>'.replace(",", ".")
-            + f'<span style="font-size:0.77rem;font-weight:600;color:#0D1E38;">· {html.escape(scope_label)} ({html.escape(trans_choice)} · {html.escape(fuel_choice)})</span>'
+            + f'<span style="font-size:0.78rem;font-weight:600;color:#0D1E38;">· {html.escape(scope_label)}{html.escape(filter_suffix)}</span>'
             '</div>'
         )
         st.markdown(status_pill_html, unsafe_allow_html=True)
