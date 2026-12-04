@@ -171,7 +171,7 @@ if "prefill_cek_region" in st.session_state:
 
 if "prefill_cek_make" in st.session_state:
     st.session_state["cek_make_sel"] = st.session_state.pop("prefill_cek_make")
-    st.session_state["cek_budget_slider"] = (30, 1500)
+    st.session_state["cek_budget_slider"] = (30, 5000)
     st.session_state["cek_input_mode"] = "Cari Mobil Sesuai Budget"
 
 if "prefill_cek_budget" in st.session_state:
@@ -205,17 +205,19 @@ with st.container(border=True, key="cek_top_toolbar"):
 
     pool = archive.dropna(subset=["price"]).copy()
     if input_mode == "Cari Mobil Sesuai Budget":
-        f1, f2, f3, f4 = st.columns([1.35, 1, 1, 1.2], gap="medium", vertical_alignment="bottom")
+        f1, f2, f3, f4, f5 = st.columns([1.25, 0.9, 0.9, 1.0, 1.05], gap="medium", vertical_alignment="bottom")
         with f1:
             budget_sel = st.slider(
                 "1. Rentang Budget (Juta Rp)",
                 min_value=30,
                 max_value=5000,
-                value=st.session_state.get("cek_budget_slider", (80, 450)),
+                value=st.session_state.get("cek_budget_slider", (30, 5000)),
                 step=10,
                 key="cek_budget_slider",
+                help="Geser batas kanan ke 5000 untuk mencakup seluruh unit di atas Rp 5 Miliar.",
             )
-            b_min, b_max = budget_sel[0] * 1_000_000, budget_sel[1] * 1_000_000
+            b_min = budget_sel[0] * 1_000_000
+            b_max = 100_000_000_000 if budget_sel[1] >= 5000 else budget_sel[1] * 1_000_000
         with f2:
             reg_list = ["Semua Wilayah"] + dki_5
             cur_reg = st.session_state.get("cek_region_sel", "Semua Wilayah")
@@ -235,6 +237,13 @@ with st.container(border=True, key="cek_top_toolbar"):
                 key="cek_segment_sel",
             )
             chosen_seg_key = SEGMENT_LABEL_TO_KEY.get(chosen_seg_disp, "Semua Segmen")
+        with f5:
+            search_kw = st.text_input(
+                "5. Cari Model / Varian",
+                value="",
+                placeholder="cth: BMW, X5, Brio",
+                key="cek_search_kw",
+            ).strip()
 
         pool = pool[pool["price"].between(b_min, b_max)]
         if saved_reg_choice != "Semua Wilayah":
@@ -243,13 +252,24 @@ with st.container(border=True, key="cek_top_toolbar"):
             pool = pool[pool["make"].eq(saved_make_choice)]
         if chosen_seg_key != "Semua Segmen" and "market_segment" in pool.columns:
             pool = pool[pool["market_segment"].eq(chosen_seg_key)]
+        if search_kw:
+            kw_cf = search_kw.casefold()
+            search_blob = (
+                pool["make"].fillna("").astype(str)
+                + " "
+                + pool["model"].fillna("").astype(str)
+                + " "
+                + pool["variant"].fillna("").astype(str)
+            ).str.casefold()
+            pool = pool[search_blob.str.contains(kw_cf, regex=False, na=False)]
 
         with tb_top_r:
+            upper_lbl = "5.000+ Jt (Semua)" if budget_sel[1] >= 5000 else f"{budget_sel[1]} Jt"
             badge_summary = (
                 f'<div style="display:flex;align-items:center;justify-content:center;gap:0.45rem;min-height:2.4rem;'
                 f'background:#E6F7F5;border:1px solid #019F90;border-radius:999px;padding:0.2rem 0.9rem;">'
                 f'<span style="font-size:0.82rem;font-weight:800;color:#019F90;">{len(pool):,} mobil cocok</span>'.replace(",", ".")
-                + f'<span style="font-size:0.76rem;font-weight:600;color:#0D1E38;">· Rp {budget_sel[0]} - {budget_sel[1]} Jt</span>'
+                + f'<span style="font-size:0.76rem;font-weight:600;color:#0D1E38;">· Rp {budget_sel[0]} Jt - {upper_lbl}</span>'
                 f'</div>'
             )
             st.markdown(badge_summary, unsafe_allow_html=True)
@@ -298,7 +318,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                     pool["_deal_pct"] = (pool["price"] - pool["_ref_med"]) / pool["_ref_med"].replace(0, 1)
                     pool = pool.sort_values("_deal_pct", ascending=True)
 
-                pool_disp = pool.head(50).copy().reset_index(drop=True)
+                pool_disp = pool.copy().reset_index(drop=True)
                 pool_disp["option_label"] = (
                     pool_disp["make"].astype(str)
                     + " "
@@ -312,7 +332,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                 )
 
                 selected_option = st.selectbox(
-                    "Pilih mobil untuk dianalisis di kanan (ketik nama model):",
+                    f"Pilih mobil dari {len(pool_disp):,} unit cocok (ketik nama model):".replace(",", "."),
                     pool_disp["option_label"].tolist(),
                     index=0,
                     key="cek_saved_choice",
@@ -330,6 +350,9 @@ if input_mode == "Cari Mobil Sesuai Budget":
                     )
                 else:
                     st.info("Tidak ada listing yang cocok dengan filter di atas. Perluas rentang budget atau pilih 'Semua Wilayah'.")
+
+        # Placeholder di dalam kartu yang sama untuk Pembanding Pasar Sejenis (menghilangkan ruang kosong)
+        comp_slot = st.container()
 else:
     with col_input:
         with section_card("Input Spesifikasi Kendaraan"):
@@ -657,39 +680,44 @@ with col_result:
             unsafe_allow_html=True,
         )
 
-# Tampilkan Tabel Pembanding Sejenis langsung di kolom kiri (seimbang dengan kolom kanan)
+# Isi slot Pembanding Pasar Sejenis di dalam kartu kiri yang sama (semua unit tanpa batas)
 if input_mode == "Cari Mobil Sesuai Budget":
-    with col_input:
-        with section_card(f"Pembanding Pasar Sejenis ({min(8, len(comparables))} dari {len(comparables)} unit)"):
-            if not comparables.empty:
-                disp_c = comparables.head(8).copy()
-                disp_c["Harga"] = disp_c["price"].map(format_rupiah_compact)
-                disp_c["KM"] = disp_c["mileage_km"].map(format_km)
-                disp_c["Tahun"] = disp_c["year"].fillna(0).astype(int).astype(str)
-                cols_to_show = [
-                    c for c in ["model", "Tahun", "KM", "location_display", "Harga"]
-                    if c in disp_c.columns
-                ]
-                st.dataframe(
-                    disp_c[cols_to_show].rename(columns={"model": "Model", "location_display": "Wilayah"}),
-                    hide_index=True,
-                    width="stretch",
-                    height=265,
+    with comp_slot:
+        st.markdown("<hr style='margin:0.75rem 0; border-color:#E2E8F0;'>", unsafe_allow_html=True)
+        st.markdown(
+            f"<div style='font-family:\"Plus Jakarta Sans\",Inter,sans-serif;font-size:0.95rem;font-weight:700;color:#0D1E38;margin-bottom:0.4rem;'>"
+            f"Pembanding Pasar Sejenis ({len(comparables):,} unit)</div>".replace(",", "."),
+            unsafe_allow_html=True,
+        )
+        if not comparables.empty:
+            disp_c = comparables.copy()
+            disp_c["Harga"] = disp_c["price"].map(format_rupiah_compact)
+            disp_c["KM"] = disp_c["mileage_km"].map(format_km)
+            disp_c["Tahun"] = disp_c["year"].fillna(0).astype(int).astype(str)
+            cols_to_show = [
+                c for c in ["model", "Tahun", "KM", "location_display", "Harga"]
+                if c in disp_c.columns
+            ]
+            st.dataframe(
+                disp_c[cols_to_show].rename(columns={"model": "Model", "location_display": "Wilayah"}),
+                hide_index=True,
+                width="stretch",
+                height=340,
+            )
+            comp_opts = [
+                f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])} · {r.get('location_display','')}"
+                for _, r in comparables.iterrows()
+            ]
+            if comp_opts:
+                pick_comp = st.selectbox(
+                    f"Klik untuk bandingkan langsung ({len(comp_opts)} unit tersedia):",
+                    comp_opts,
+                    index=0,
+                    key="cek_comp_pick",
                 )
-                comp_opts = [
-                    f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])}"
-                    for _, r in comparables.head(8).iterrows()
-                ]
-                if comp_opts:
-                    pick_comp = st.selectbox(
-                        "Klik untuk bandingkan langsung unit di atas:",
-                        comp_opts,
-                        index=0,
-                        key="cek_comp_pick",
-                    )
-                    if st.button("Analisis Unit Pembanding Ini", use_container_width=True, key="btn_pick_comp"):
-                        chosen_comp_row = comparables.head(8).iloc[comp_opts.index(pick_comp)]
-                        st.session_state["check_selected_features"] = _row_to_feature_dict(chosen_comp_row)
-                        st.rerun()
-            else:
-                st.caption("Belum ada unit pembanding dengan tahun/KM berdekatan untuk model ini.")
+                if st.button("Analisis Unit Pembanding Ini", use_container_width=True, key="btn_pick_comp"):
+                    chosen_comp_row = comparables.iloc[comp_opts.index(pick_comp)]
+                    st.session_state["check_selected_features"] = _row_to_feature_dict(chosen_comp_row)
+                    st.rerun()
+        else:
+            st.caption("Belum ada unit pembanding dengan tahun/KM berdekatan untuk model ini.")

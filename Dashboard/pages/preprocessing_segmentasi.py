@@ -127,14 +127,13 @@ st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 col_steps, col_missing = st.columns(2, gap="medium")
 
 with col_steps:
-    with section_card("Aturan & Langkah Pembersihan Aktual"):
+    with section_card("Standardisasi Fitur & Penanganan Nilai Kosong"):
         st.markdown(
             f"""
-            - **Deduplikasi (`listing_id`)**: Menghapus **{audit.get('duplicate_rows_removed', 3352):,} baris** snapshot berulang.
-            - **Filter 5 Kota DKI Jakarta**: Mengeliminasi **{audit.get('outside_dki_rows_removed', 851):,} listing** di luar DKI Jakarta.
-            - **Penyaringan Outlier Harga**: Menghapus **< Rp 30 Jt ({audit.get('low_price_rows_removed', 57):,} unit)** & **> Rp 30 M ({audit.get('high_price_rows_removed', 2):,} unit)**.
             - **Rekayasa Odometer (`mileage_km`)**: Mengonversi rentang teks OLX ke titik tengah numerik (mis. *20-25 rb* -> *22.500 km*).
-            - **Inferensi Kapasitas Mesin (`engine_cc`)**: Mengisi **{audit.get('engine_cc_from_variant_rows', 217):,} nilai** kosong dari angka liter judul iklan.
+            - **Inferensi Kapasitas Mesin (`engine_cc`)**: Mengisi **{audit.get('engine_cc_from_variant_rows', 217):,} nilai** kosong dari angka liter pada judul iklan.
+            - **Normalisasi Kategori & Wilayah**: Menyeragamkan penamaan 5 kota DKI Jakarta, transmisi (`Automatic`/`Manual`), serta 4 jenis BBM.
+            - **Kesiapan Fitur Inti Pemodelan**: Kolom `Harga`, `Kilometer`, `Transmisi`, dan `Bahan Bakar` bersih dengan **0.0% nilai kosong** sebelum masuk ke tahap klasterisasi & regresi.
             """.replace(",", ".")
         )
 
@@ -246,7 +245,7 @@ with col_pca:
         apply_chart_theme(fig_pca)
         fig_pca.update_traces(marker=dict(size=5, opacity=0.7))
         fig_pca.update_layout(
-            height=450,
+            height=410,
             margin=dict(l=10, r=10, t=10, b=10),
             legend=dict(orientation="h", y=-0.22, x=0.5, xanchor="center", font=dict(size=10)),
             xaxis=dict(title=f"PCA-1 ({exp_var[0]*100:.1f}%)", showgrid=True, gridcolor="#F1F5F9"),
@@ -258,23 +257,7 @@ with col_pca:
             f"**{(exp_var[0]+exp_var[1])*100:.1f}%**. Pengelompokan warna murni berasal dari algoritma K-Means (Unsupervised Learning)."
         )
 
-with col_prof:
-    with section_card("Profil Statistik Tiap Segmen"):
-        disp_summary = summary.copy()
-        total_clustered = disp_summary["listings"].sum()
-        disp_summary["Pangsa (%)"] = (disp_summary["listings"] / total_clustered * 100).map(lambda x: f"{x:.1f}%")
-        disp_summary["Median Harga"] = disp_summary["median_price"].map(format_rupiah_compact)
-        disp_summary["Tahun"] = disp_summary["median_year"].map(lambda x: f"{x:.0f}" if pd.notna(x) else "-")
-        disp_summary["Median KM"] = disp_summary["median_mileage_km"].map(format_km)
-
-        show_summary = disp_summary[
-            ["market_segment", "listings", "Pangsa (%)", "Median Harga", "Tahun", "Median KM"]
-        ].rename(columns={"market_segment": "Segmen", "listings": "Unit"})
-
-        st.dataframe(show_summary, hide_index=True, width="stretch")
-        st.caption("Angka Tahun dan KM di tabel adalah nilai **median** tiap klaster (Segmen 4 banyak berisi unit koleksi/baru 0 km).")
-
-        # Interaktif: pilih segmen untuk melihat 3 contoh mobil nyata dari klaster tersebut
+        # Interaktif: pilih segmen untuk melihat 3 contoh mobil nyata tepat di bawah grafik PCA 2D
         seg_choice = st.selectbox(
             "Lihat 3 Contoh Mobil Nyata per Segmen:",
             ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"],
@@ -291,11 +274,27 @@ with col_prof:
                     f"{format_rupiah_compact(ex['price'])} · {format_km(ex.get('mileage_km', 0))}"
                 )
             st.markdown(
-                "<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.55rem 0.8rem;font-size:0.78rem;color:#334155;line-height:1.6;'>"
+                "<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.65rem 0.9rem;font-size:0.8rem;color:#334155;line-height:1.65;'>"
                 + "<br>".join(ex_lines)
                 + "</div>",
                 unsafe_allow_html=True,
             )
+
+with col_prof:
+    with section_card("Profil Statistik Tiap Segmen"):
+        disp_summary = summary.copy()
+        total_clustered = disp_summary["listings"].sum()
+        disp_summary["Pangsa (%)"] = (disp_summary["listings"] / total_clustered * 100).map(lambda x: f"{x:.1f}%")
+        disp_summary["Median Harga"] = disp_summary["median_price"].map(format_rupiah_compact)
+        disp_summary["Tahun"] = disp_summary["median_year"].map(lambda x: f"{x:.0f}" if pd.notna(x) else "-")
+        disp_summary["Median KM"] = disp_summary["median_mileage_km"].map(format_km)
+
+        show_summary = disp_summary[
+            ["market_segment", "listings", "Pangsa (%)", "Median Harga", "Tahun", "Median KM"]
+        ].rename(columns={"market_segment": "Segmen", "listings": "Unit"})
+
+        st.dataframe(show_summary, hide_index=True, width="stretch")
+        st.caption("Angka Tahun dan KM di tabel adalah nilai **median** tiap klaster (Segmen 4 banyak berisi unit koleksi/baru 0 km).")
 
         st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
         for _, s_row in summary.iterrows():
