@@ -435,8 +435,8 @@ def price_deviation_barometer(
         },
     ))
     fig.update_layout(
-        height=180,
-        margin=dict(l=15, r=15, t=10, b=10),
+        height=200,
+        margin=dict(l=14, r=14, t=48, b=8),
         paper_bgcolor=WHITE,
         font=dict(family="Inter, sans-serif"),
     )
