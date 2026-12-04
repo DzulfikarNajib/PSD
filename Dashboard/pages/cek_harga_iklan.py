@@ -12,6 +12,7 @@ Fitur:
 from __future__ import annotations
 
 import html
+import math
 import sys
 from pathlib import Path
 
@@ -34,7 +35,6 @@ from src.ui import format_km, format_rupiah, format_rupiah_compact
 from src.ui_components import (
     get_lucide_icon,
     page_header,
-    price_deviation_barometer,
     section_card,
 )
 
@@ -162,6 +162,71 @@ def _row_to_feature_dict(row: pd.Series) -> dict:
         "listing_title": full_title,
         "is_archive_listing": True,
     }
+
+
+def _svg_price_barometer(asking_price: float, median_price: float) -> str:
+    """Render a large, crisp semicircle SVG barometer with centered status & deviation."""
+    if not median_price or median_price <= 0:
+        pct_diff = 0.0
+    else:
+        pct_diff = ((asking_price - median_price) / median_price) * 100.0
+    clamped = max(-30.0, min(30.0, pct_diff))
+    gauge_val = ((clamped + 30.0) / 60.0) * 100.0
+
+    if abs(pct_diff) <= 8.0:
+        bar_color = "#019F90"
+        status_text = "Harga Wajar"
+    elif pct_diff < -8.0:
+        bar_color = "#10B981"
+        status_text = "Di Bawah Pasar"
+    else:
+        bar_color = "#F59E0B"
+        status_text = "Di Atas Pasar"
+
+    sign_prefix = "+" if pct_diff > 0 else ""
+    cx, cy, r = 160.0, 172.0, 124.0
+
+    def _pt(val: float, rad: float = r) -> tuple[float, float]:
+        theta = math.pi * (1.0 - max(0.0, min(100.0, val)) / 100.0)
+        return cx + rad * math.cos(theta), cy - rad * math.sin(theta)
+
+    def _arc(v1: float, v2: float) -> str:
+        x1, y1 = _pt(v1)
+        x2, y2 = _pt(v2)
+        return f"M {x1:.2f} {y1:.2f} A {r:.1f} {r:.1f} 0 0 1 {x2:.2f} {y2:.2f}"
+
+    nx1, ny1 = _pt(gauge_val, r - 15.0)
+    nx2, ny2 = _pt(gauge_val, r + 15.0)
+    active_arc = (
+        f'<path d="{_arc(0.0, gauge_val)}" fill="none" stroke="{bar_color}" stroke-width="11" stroke-linecap="round"/>'
+        if gauge_val > 1.5
+        else ""
+    )
+
+    svg = (
+        '<svg viewBox="0 0 320 206" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:340px;display:block;margin:0 auto;">'
+        f'<path d="{_arc(0.0, 35.0)}" fill="none" stroke="#DCFCE7" stroke-width="24"/>'
+        f'<path d="{_arc(35.0, 65.0)}" fill="none" stroke="#CCFBF1" stroke-width="24"/>'
+        f'<path d="{_arc(65.0, 100.0)}" fill="none" stroke="#FEF3C7" stroke-width="24"/>'
+        f'{active_arc}'
+        f'<line x1="{nx1:.2f}" y1="{ny1:.2f}" x2="{nx2:.2f}" y2="{ny2:.2f}" stroke="#0D1E38" stroke-width="4" stroke-linecap="round"/>'
+        f'<text x="160" y="106" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="14.5" font-weight="700" fill="#0D1E38">{html.escape(status_text)}</text>'
+        f'<text x="160" y="142" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="31" font-weight="800" fill="{bar_color}">{sign_prefix}{pct_diff:.1f}%</text>'
+        '<text x="160" y="164" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#64748B">vs median pasar</text>'
+        '<text x="24" y="196" text-anchor="start" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#64748B">Murah (-30%)</text>'
+        '<text x="160" y="196" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#64748B">Median (0%)</text>'
+        '<text x="296" y="196" text-anchor="end" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#64748B">Mahal (+30%)</text>'
+        '</svg>'
+    )
+    return (
+        '<style>'
+        '[data-testid="stColumn"]:has(.am-cek-gauge-box) [data-testid="stElementContainer"]:has(.am-cek-gauge-box),'
+        '[data-testid="stColumn"]:has(.am-cek-gauge-box) [data-testid="stMarkdownContainer"]:has(.am-cek-gauge-box){height:100% !important;}'
+        '</style>'
+        '<div class="am-cek-gauge-box" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;'
+        'padding:0.75rem 0.85rem;height:100%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">'
+        f'{svg}</div>'
+    )
 
 
 # Tangkap prefill dari halaman Eksplorasi Data atau Kesimpulan
@@ -658,13 +723,8 @@ with col_result:
             )
 
         with res_sub2:
-            fig_barometer = price_deviation_barometer(
-                asking_price=asking_price,
-                median_price=comp_median if comp_median else (ml_estimate or asking_price),
-                p25=comp_p25,
-                p75=comp_p75,
-            )
-            st.plotly_chart(fig_barometer, width="stretch", config={"displayModeBar": False}, key="chart_cek_gauge")
+            ref_barometer_med = comp_median if comp_median else (ml_estimate or asking_price)
+            st.markdown(_svg_price_barometer(asking_price, ref_barometer_med), unsafe_allow_html=True)
 
 # Isi slot Pembanding Pasar Sejenis di dalam kartu kiri yang sama (semua unit tanpa batas)
 if input_mode == "Cari Mobil Sesuai Budget":
