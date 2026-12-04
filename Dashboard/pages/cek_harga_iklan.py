@@ -184,7 +184,7 @@ def _svg_price_barometer(asking_price: float, median_price: float) -> str:
         status_text = "Di Atas Pasar"
 
     sign_prefix = "+" if pct_diff > 0 else ""
-    cx, cy, r = 160.0, 172.0, 124.0
+    cx, cy, r = 160.0, 156.0, 136.0
 
     def _pt(val: float, rad: float = r) -> tuple[float, float]:
         theta = math.pi * (1.0 - max(0.0, min(100.0, val)) / 100.0)
@@ -195,27 +195,27 @@ def _svg_price_barometer(asking_price: float, median_price: float) -> str:
         x2, y2 = _pt(v2)
         return f"M {x1:.2f} {y1:.2f} A {r:.1f} {r:.1f} 0 0 1 {x2:.2f} {y2:.2f}"
 
-    nx1, ny1 = _pt(gauge_val, r - 15.0)
-    nx2, ny2 = _pt(gauge_val, r + 15.0)
+    nx1, ny1 = _pt(gauge_val, r - 16.0)
+    nx2, ny2 = _pt(gauge_val, r + 16.0)
     active_arc = (
-        f'<path d="{_arc(0.0, gauge_val)}" fill="none" stroke="{bar_color}" stroke-width="11" stroke-linecap="round"/>'
+        f'<path d="{_arc(0.0, gauge_val)}" fill="none" stroke="{bar_color}" stroke-width="12" stroke-linecap="round"/>'
         if gauge_val > 1.5
         else ""
     )
 
     svg = (
-        '<svg viewBox="0 0 320 206" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:340px;display:block;margin:0 auto;">'
-        f'<path d="{_arc(0.0, 35.0)}" fill="none" stroke="#DCFCE7" stroke-width="24"/>'
-        f'<path d="{_arc(35.0, 65.0)}" fill="none" stroke="#CCFBF1" stroke-width="24"/>'
-        f'<path d="{_arc(65.0, 100.0)}" fill="none" stroke="#FEF3C7" stroke-width="24"/>'
+        '<svg viewBox="0 0 320 188" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width:410px;display:block;margin:0 auto;">'
+        f'<path d="{_arc(0.0, 35.0)}" fill="none" stroke="#DCFCE7" stroke-width="26"/>'
+        f'<path d="{_arc(35.0, 65.0)}" fill="none" stroke="#CCFBF1" stroke-width="26"/>'
+        f'<path d="{_arc(65.0, 100.0)}" fill="none" stroke="#FEF3C7" stroke-width="26"/>'
         f'{active_arc}'
-        f'<line x1="{nx1:.2f}" y1="{ny1:.2f}" x2="{nx2:.2f}" y2="{ny2:.2f}" stroke="#0D1E38" stroke-width="4" stroke-linecap="round"/>'
-        f'<text x="160" y="106" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="14.5" font-weight="700" fill="#0D1E38">{html.escape(status_text)}</text>'
-        f'<text x="160" y="142" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="31" font-weight="800" fill="{bar_color}">{sign_prefix}{pct_diff:.1f}%</text>'
-        '<text x="160" y="164" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="500" fill="#64748B">vs median pasar</text>'
-        '<text x="24" y="196" text-anchor="start" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#64748B">Murah (-30%)</text>'
-        '<text x="160" y="196" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#64748B">Median (0%)</text>'
-        '<text x="296" y="196" text-anchor="end" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#64748B">Mahal (+30%)</text>'
+        f'<line x1="{nx1:.2f}" y1="{ny1:.2f}" x2="{nx2:.2f}" y2="{ny2:.2f}" stroke="#0D1E38" stroke-width="4.2" stroke-linecap="round"/>'
+        f'<text x="160" y="92" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="15.5" font-weight="700" fill="#0D1E38">{html.escape(status_text)}</text>'
+        f'<text x="160" y="128" text-anchor="middle" font-family="Plus Jakarta Sans,Inter,sans-serif" font-size="33" font-weight="800" fill="{bar_color}">{sign_prefix}{pct_diff:.1f}%</text>'
+        '<text x="160" y="150" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="500" fill="#64748B">vs median pasar</text>'
+        '<text x="12" y="179" text-anchor="start" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#64748B">Murah (-30%)</text>'
+        '<text x="160" y="179" text-anchor="middle" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#64748B">Median (0%)</text>'
+        '<text x="308" y="179" text-anchor="end" font-family="Inter,sans-serif" font-size="10.5" font-weight="600" fill="#64748B">Mahal (+30%)</text>'
         '</svg>'
     )
     return (
@@ -224,7 +224,7 @@ def _svg_price_barometer(asking_price: float, median_price: float) -> str:
         '[data-testid="stColumn"]:has(.am-cek-gauge-box) [data-testid="stMarkdownContainer"]:has(.am-cek-gauge-box){height:100% !important;}'
         '</style>'
         '<div class="am-cek-gauge-box" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;'
-        'padding:0.75rem 0.85rem;height:100%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">'
+        'padding:0.55rem 0.65rem;height:100%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">'
         f'{svg}</div>'
     )
 
@@ -676,51 +676,48 @@ with col_result:
                 f"target negosiasi ideal di kisaran <b>{format_rupiah_compact(ref_price or asking_price)}</b>."
             )
 
-        res_sub1, res_sub2 = st.columns([1.1, 1], gap="medium")
+        res_sub1, res_sub2 = st.columns([1.02, 1.08], gap="medium")
 
         with res_sub1:
+            cards_sub1 = []
             if ml_estimate:
                 est_diff_rp = asking_price - ml_estimate
                 est_diff_pct = (est_diff_rp / ml_estimate) * 100
                 diff_sign = "+" if est_diff_rp > 0 else ""
-                st.markdown(
-                    f"""
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:0.5rem 0.8rem; margin-bottom:0.42rem;">
-                        <div style="font-size:0.71rem; color:#475569; font-weight:600; text-transform:uppercase;">Estimasi Model Machine Learning</div>
-                        <div style="font-size:1.12rem; font-weight:800; color:#019F90; margin:0.08rem 0;">{format_rupiah(ml_estimate)}</div>
-                        <div style="font-size:0.75rem; color:#475569;">
-                            Selisih vs AI: <b>{diff_sign}{format_rupiah(est_diff_rp)} ({diff_sign}{est_diff_pct:.1f}%)</b>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
+                cards_sub1.append(
+                    '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.48rem 0.78rem;">'
+                    '<div style="font-size:0.7rem;color:#475569;font-weight:600;text-transform:uppercase;">Estimasi Model Machine Learning</div>'
+                    f'<div style="font-size:1.1rem;font-weight:800;color:#019F90;margin:0.06rem 0;">{format_rupiah(ml_estimate)}</div>'
+                    f'<div style="font-size:0.74rem;color:#475569;">Selisih vs AI: <b>{diff_sign}{format_rupiah(est_diff_rp)} ({diff_sign}{est_diff_pct:.1f}%)</b></div>'
+                    '</div>'
                 )
 
             if comp_median is not None:
-                st.markdown(
-                    f"""
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; padding:0.5rem 0.8rem; margin-bottom:0.42rem;">
-                        <div style="font-size:0.71rem; color:#64748B; font-weight:600; text-transform:uppercase;">Median Listing Serupa ({n_comps} unit)</div>
-                        <div style="font-size:1.12rem; font-weight:800; color:#0D1E38; margin:0.08rem 0;">{format_rupiah(comp_median)}</div>
-                        <div style="font-size:0.75rem; color:#475569;">
-                            Rentang P25-P75: <b>{format_rupiah_compact(comp_p25)} - {format_rupiah_compact(comp_p75)}</b>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
+                cards_sub1.append(
+                    '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:0.48rem 0.78rem;">'
+                    f'<div style="font-size:0.7rem;color:#64748B;font-weight:600;text-transform:uppercase;">Median Listing Serupa ({n_comps} unit)</div>'
+                    f'<div style="font-size:1.1rem;font-weight:800;color:#0D1E38;margin:0.06rem 0;">{format_rupiah(comp_median)}</div>'
+                    f'<div style="font-size:0.74rem;color:#475569;">Rentang P25-P75: <b>{format_rupiah_compact(comp_p25)} - {format_rupiah_compact(comp_p75)}</b></div>'
+                    '</div>'
                 )
-            else:
-                st.caption("Belum ada listing pembanding serupa di pasar.")
 
-            st.markdown(
-                f"""
-                <div style="background:#E6F7F5; border:1px solid #B7E4DF; border-left:4px solid #019F90; border-radius:10px; padding:0.52rem 0.8rem;">
-                    <div style="font-size:0.7rem; color:#008276; font-weight:700; text-transform:uppercase; margin-bottom:0.15rem;">Rekomendasi &amp; Posisi Harga</div>
-                    <div style="font-size:0.78rem; color:#0D1E38; line-height:1.42;">{explanation_text}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            cards_sub1.append(
+                '<div style="background:#E6F7F5;border:1px solid #B7E4DF;border-left:4px solid #019F90;border-radius:10px;padding:0.48rem 0.78rem;">'
+                '<div style="font-size:0.69rem;color:#008276;font-weight:700;text-transform:uppercase;margin-bottom:0.12rem;">Rekomendasi &amp; Posisi Harga</div>'
+                f'<div style="font-size:0.77rem;color:#0D1E38;line-height:1.4;">{explanation_text}</div>'
+                '</div>'
             )
+
+            sub1_stack = (
+                '<style>'
+                '[data-testid="stColumn"]:has(.am-cek-sub1-stack) [data-testid="stElementContainer"]:has(.am-cek-sub1-stack),'
+                '[data-testid="stColumn"]:has(.am-cek-sub1-stack) [data-testid="stMarkdownContainer"]:has(.am-cek-sub1-stack){height:100% !important;}'
+                '</style>'
+                '<div class="am-cek-sub1-stack" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.45rem;height:100%;">'
+                + "".join(cards_sub1)
+                + '</div>'
+            )
+            st.markdown(sub1_stack, unsafe_allow_html=True)
 
         with res_sub2:
             ref_barometer_med = comp_median if comp_median else (ml_estimate or asking_price)
@@ -748,7 +745,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                 disp_c[cols_to_show].rename(columns={"model": "Model", "location_display": "Wilayah"}),
                 hide_index=True,
                 width="stretch",
-                height=260,
+                height=240,
             )
             comp_opts = [
                 f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])} · {r.get('location_display','')}"
