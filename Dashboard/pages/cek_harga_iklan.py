@@ -351,8 +351,8 @@ if input_mode == "Cari Mobil Sesuai Budget":
                 else:
                     st.info("Tidak ada listing yang cocok dengan filter di atas. Perluas rentang budget atau pilih 'Semua Wilayah'.")
 
-        # Placeholder di dalam kartu yang sama untuk Pembanding Pasar Sejenis (menghilangkan ruang kosong)
-        comp_slot = st.container()
+            # Placeholder di dalam section_card yang sama untuk Pembanding Pasar Sejenis
+            comp_slot = st.container()
 else:
     with col_input:
         with section_card("Input Spesifikasi Kendaraan"):
@@ -534,7 +534,7 @@ with col_result:
             if img_url and img_url.startswith("http"):
                 st.markdown(
                     f"""
-                    <div style="position:relative; width:100%; height:205px; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; background:#F1F5F9; display:flex; align-items:center; justify-content:center;">
+                    <div style="position:relative; width:100%; height:232px; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; background:#F1F5F9; display:flex; align-items:center; justify-content:center;">
                         <img src="{html.escape(img_url)}" alt="{safe_title}"
                              style="width:100%; height:100%; object-fit:cover; display:block;"
                              onerror="this.style.display='none'; this.parentElement.querySelector('.am-img-fallback').style.display='flex';" />
@@ -550,7 +550,7 @@ with col_result:
             else:
                 st.markdown(
                     f"""
-                    <div style="width:100%; height:205px; border-radius:12px; border:1px dashed #CBD5E1; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; text-align:center;">
+                    <div style="width:100%; height:232px; border-radius:12px; border:1px dashed #CBD5E1; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; text-align:center;">
                         {get_lucide_icon('car', size=36, color='#019F90')}
                         <div style="margin-top:0.45rem; font-size:0.84rem; font-weight:700; color:#0D1E38;">{safe_title}</div>
                         <div style="font-size:0.74rem; color:#64748B;">Simulasi Spesifikasi Kustom</div>
@@ -597,7 +597,23 @@ with col_result:
 
         st.markdown("<hr style='margin:0.8rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
 
-        # 3. Dua Kolom: Kiri Metrik Pilar AI & Pasar, Kanan Barometer Deviasi
+        # 3. Dua Kolom: Kiri Metrik Pilar AI, Pasar & Saran Negosiasi; Kanan Barometer Deviasi
+        if status_label == "Harga Wajar":
+            explanation_text = (
+                f"Harga <b>{format_rupiah(asking_price)}</b> berada di rentang wajar pasar "
+                f"({delta_pct:+.1f}%, sejalan dengan {n_comps} unit sejenis)."
+            )
+        elif status_label == "Di Bawah Kisaran Pasar":
+            explanation_text = (
+                f"Penawaran <b>{abs(delta_pct):.1f}% di bawah</b> acuan pasar (<i>good deal</i>); "
+                f"tetap cek kelengkapan dokumen & kondisi fisik unit."
+            )
+        else:
+            explanation_text = (
+                f"Penawaran <b>+{abs(delta_pct):.1f}% di atas</b> median pasar; "
+                f"target negosiasi ideal di kisaran <b>{format_rupiah_compact(ref_price or asking_price)}</b>."
+            )
+
         res_sub1, res_sub2 = st.columns([1.1, 1], gap="medium")
 
         with res_sub1:
@@ -621,7 +637,7 @@ with col_result:
             if comp_median is not None:
                 st.markdown(
                     f"""
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; padding:0.65rem 0.85rem;">
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.55rem;">
                         <div style="font-size:0.72rem; color:#64748B; font-weight:600; text-transform:uppercase;">Median Listing Serupa ({n_comps} unit)</div>
                         <div style="font-size:1.15rem; font-weight:800; color:#0D1E38; margin:0.1rem 0;">{format_rupiah(comp_median)}</div>
                         <div style="font-size:0.76rem; color:#475569;">
@@ -633,6 +649,16 @@ with col_result:
                 )
             else:
                 st.caption("Belum ada listing pembanding serupa di pasar.")
+
+            st.markdown(
+                f"""
+                <div style="background:#E6F7F5; border:1px solid #B7E4DF; border-left:4px solid #019F90; border-radius:10px; padding:0.65rem 0.85rem;">
+                    <div style="font-size:0.71rem; color:#008276; font-weight:700; text-transform:uppercase; margin-bottom:0.2rem;">Rekomendasi &amp; Posisi Harga</div>
+                    <div style="font-size:0.79rem; color:#0D1E38; line-height:1.48;">{explanation_text}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
         with res_sub2:
             nego_pct = st.slider(
@@ -655,30 +681,6 @@ with col_result:
             st.plotly_chart(fig_barometer, width="stretch", config={"displayModeBar": False}, key="chart_cek_gauge")
             if nego_pct != 0:
                 st.caption(f"Simulasi harga tawar ({nego_pct:+d}%): **{format_rupiah(sim_price)}**")
-
-        st.markdown("<hr style='margin:0.65rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
-        if status_label == "Harga Wajar":
-            explanation_text = (
-                f"Harga iklan <b>{format_rupiah(asking_price)}</b> berada di dalam rentang wajar pasar Jakarta. "
-                f"Selisih harga ({delta_pct:+.1f}%) konsisten dengan pola penawaran {n_comps} mobil sejenis "
-                f"di rentang P25-P75 ({format_rupiah_compact(comp_p25 or 0)} s/d {format_rupiah_compact(comp_p75 or 0)})."
-            )
-        elif status_label == "Di Bawah Kisaran Pasar":
-            explanation_text = (
-                f"Harga penawaran <b>{format_rupiah(asking_price)}</b> berada <b>{abs(delta_pct):.1f}% di bawah</b> acuan pasar. "
-                f"Ini merupakan peluang menarik (<i>good deal</i>), namun pastikan memeriksa kelengkapan dokumen dan riwayat fisik kendaraan."
-            )
-        else:
-            explanation_text = (
-                f"Harga penawaran <b>{format_rupiah(asking_price)}</b> berada <b>+{abs(delta_pct):.1f}% di atas</b> median pasar. "
-                f"Anda memiliki ruang negosiasi menuju kisaran <b>{format_rupiah_compact(ref_price or asking_price)}</b> kecuali kondisi mobil sangat istimewa."
-            )
-
-        st.markdown(
-            f"<div style='font-size:0.83rem; color:#334155; line-height:1.58; background:#F8FAFC; padding:0.7rem 0.95rem; border-radius:8px; border-left:3px solid #019F90;'>"
-            f"{explanation_text}</div>",
-            unsafe_allow_html=True,
-        )
 
 # Isi slot Pembanding Pasar Sejenis di dalam kartu kiri yang sama (semua unit tanpa batas)
 if input_mode == "Cari Mobil Sesuai Budget":
