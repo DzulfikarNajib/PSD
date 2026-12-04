@@ -569,6 +569,9 @@ with col_result:
         # 1. Header Sejajar: Judul Section + Badge Status di Atas, Nama Mobil + Harga di Kanan
         safe_car_title = html.escape(str(cur_feat.get("listing_title", "Spesifikasi Kendaraan")))
         header_html = (
+            '<style>'
+            'div[class*="st-key-cek_result_card"]{padding:1.15rem 1.25rem 1.25rem !important;}'
+            '</style>'
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;">'
             '<div>'
             '<div style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-size:1.05rem;font-weight:700;color:#0D1E38;line-height:1.25;">Detail Iklan Mobil &amp; Analisis Kewajaran Harga</div>'
@@ -583,7 +586,7 @@ with col_result:
         )
         st.markdown(header_html, unsafe_allow_html=True)
 
-        st.markdown("<hr style='margin:0.65rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
+        st.markdown("<hr style='margin:0.55rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
 
         # 2. Foto Iklan Mobil + Spesifikasi Utama & Detail + Tombol Link OLX
         img_col, spec_col = st.columns([1, 1.25], gap="medium")
@@ -596,7 +599,7 @@ with col_result:
             if img_url and img_url.startswith("http"):
                 st.markdown(
                     f"""
-                    <div style="position:relative; width:100%; height:232px; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; background:#F1F5F9; display:flex; align-items:center; justify-content:center;">
+                    <div style="position:relative; width:100%; height:205px; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; background:#F1F5F9; display:flex; align-items:center; justify-content:center;">
                         <img src="{html.escape(img_url)}" alt="{safe_title}"
                              style="width:100%; height:100%; object-fit:cover; display:block;"
                              onerror="this.style.display='none'; this.parentElement.querySelector('.am-img-fallback').style.display='flex';" />
@@ -612,7 +615,7 @@ with col_result:
             else:
                 st.markdown(
                     f"""
-                    <div style="width:100%; height:232px; border-radius:12px; border:1px dashed #CBD5E1; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; text-align:center;">
+                    <div style="width:100%; height:205px; border-radius:12px; border:1px dashed #CBD5E1; background:#F8FAFC; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:1rem; text-align:center;">
                         {get_lucide_icon('car', size=36, color='#019F90')}
                         <div style="margin-top:0.45rem; font-size:0.84rem; font-weight:700; color:#0D1E38;">{safe_title}</div>
                         <div style="font-size:0.74rem; color:#64748B;">Simulasi Spesifikasi Kustom</div>
@@ -657,7 +660,7 @@ with col_result:
                 unsafe_allow_html=True,
             )
 
-        st.markdown("<hr style='margin:0.8rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
+        st.markdown("<hr style='margin:0.55rem 0; border-color:#F1F5F9;'>", unsafe_allow_html=True)
 
         # 3. Dua Kolom: Kiri Metrik Pilar AI, Pasar & Saran Negosiasi; Kanan Barometer Deviasi
         if status_label == "Harga Wajar":
@@ -685,35 +688,28 @@ with col_result:
                 est_diff_pct = (est_diff_rp / ml_estimate) * 100
                 diff_sign = "+" if est_diff_rp > 0 else ""
                 cards_sub1.append(
-                    '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.48rem 0.78rem;">'
-                    '<div style="font-size:0.7rem;color:#475569;font-weight:600;text-transform:uppercase;">Estimasi Model Machine Learning</div>'
-                    f'<div style="font-size:1.1rem;font-weight:800;color:#019F90;margin:0.06rem 0;">{format_rupiah(ml_estimate)}</div>'
-                    f'<div style="font-size:0.74rem;color:#475569;">Selisih vs AI: <b>{diff_sign}{format_rupiah(est_diff_rp)} ({diff_sign}{est_diff_pct:.1f}%)</b></div>'
+                    '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.6rem 0.85rem;">'
+                    '<div style="font-size:0.71rem;color:#475569;font-weight:600;text-transform:uppercase;">Estimasi Model Machine Learning</div>'
+                    f'<div style="font-size:1.16rem;font-weight:800;color:#019F90;margin:0.08rem 0;">{format_rupiah(ml_estimate)}</div>'
+                    f'<div style="font-size:0.75rem;color:#475569;">Selisih vs AI: <b>{diff_sign}{format_rupiah(est_diff_rp)} ({diff_sign}{est_diff_pct:.1f}%)</b></div>'
                     '</div>'
                 )
 
             if comp_median is not None:
                 cards_sub1.append(
-                    '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:0.48rem 0.78rem;">'
-                    f'<div style="font-size:0.7rem;color:#64748B;font-weight:600;text-transform:uppercase;">Median Listing Serupa ({n_comps} unit)</div>'
-                    f'<div style="font-size:1.1rem;font-weight:800;color:#0D1E38;margin:0.06rem 0;">{format_rupiah(comp_median)}</div>'
-                    f'<div style="font-size:0.74rem;color:#475569;">Rentang P25-P75: <b>{format_rupiah_compact(comp_p25)} - {format_rupiah_compact(comp_p75)}</b></div>'
+                    '<div style="flex:1;display:flex;flex-direction:column;justify-content:center;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:0.6rem 0.85rem;">'
+                    f'<div style="font-size:0.71rem;color:#64748B;font-weight:600;text-transform:uppercase;">Median Listing Serupa ({n_comps} unit)</div>'
+                    f'<div style="font-size:1.16rem;font-weight:800;color:#0D1E38;margin:0.08rem 0;">{format_rupiah(comp_median)}</div>'
+                    f'<div style="font-size:0.75rem;color:#475569;">Rentang P25-P75: <b>{format_rupiah_compact(comp_p25)} - {format_rupiah_compact(comp_p75)}</b></div>'
                     '</div>'
                 )
-
-            cards_sub1.append(
-                '<div style="background:#E6F7F5;border:1px solid #B7E4DF;border-left:4px solid #019F90;border-radius:10px;padding:0.48rem 0.78rem;">'
-                '<div style="font-size:0.69rem;color:#008276;font-weight:700;text-transform:uppercase;margin-bottom:0.12rem;">Rekomendasi &amp; Posisi Harga</div>'
-                f'<div style="font-size:0.77rem;color:#0D1E38;line-height:1.4;">{explanation_text}</div>'
-                '</div>'
-            )
 
             sub1_stack = (
                 '<style>'
                 '[data-testid="stColumn"]:has(.am-cek-sub1-stack) [data-testid="stElementContainer"]:has(.am-cek-sub1-stack),'
                 '[data-testid="stColumn"]:has(.am-cek-sub1-stack) [data-testid="stMarkdownContainer"]:has(.am-cek-sub1-stack){height:100% !important;}'
                 '</style>'
-                '<div class="am-cek-sub1-stack" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.45rem;height:100%;">'
+                '<div class="am-cek-sub1-stack" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.55rem;height:100%;">'
                 + "".join(cards_sub1)
                 + '</div>'
             )
@@ -722,6 +718,15 @@ with col_result:
         with res_sub2:
             ref_barometer_med = comp_median if comp_median else (ml_estimate or asking_price)
             st.markdown(_svg_price_barometer(asking_price, ref_barometer_med), unsafe_allow_html=True)
+
+        rec_banner_html = (
+            '<div style="margin-top:0.55rem;background:#E6F7F5;border:1px solid #B7E4DF;border-left:4px solid #019F90;'
+            'border-radius:10px;padding:0.65rem 0.9rem;">'
+            '<div style="font-size:0.71rem;color:#008276;font-weight:700;text-transform:uppercase;margin-bottom:0.12rem;">Rekomendasi &amp; Posisi Harga</div>'
+            f'<div style="font-size:0.81rem;color:#0D1E38;line-height:1.45;">{explanation_text}</div>'
+            '</div>'
+        )
+        st.markdown(rec_banner_html, unsafe_allow_html=True)
 
 # Isi slot Pembanding Pasar Sejenis di dalam kartu kiri yang sama (semua unit tanpa batas)
 if input_mode == "Cari Mobil Sesuai Budget":
@@ -745,7 +750,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                 disp_c[cols_to_show].rename(columns={"model": "Model", "location_display": "Wilayah"}),
                 hide_index=True,
                 width="stretch",
-                height=240,
+                height=285,
             )
             comp_opts = [
                 f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])} · {r.get('location_display','')}"
