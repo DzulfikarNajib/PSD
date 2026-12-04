@@ -9,6 +9,7 @@ Menampilkan secara berurutan dalam 1 halaman tanpa tab:
 
 from __future__ import annotations
 
+import html
 import sys
 from pathlib import Path
 
@@ -49,6 +50,332 @@ from src.ui_components import (
 
 apply_theme()
 
+DM_CSS = """
+<style>
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-dm_"]) {
+    align-items: stretch !important;
+}
+div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-dm_"]) > [data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+div[class*="st-key-dm_"] {
+    height: 100%;
+}
+.am-dm-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 0.25rem 0 0.85rem;
+}
+.am-dm-sec-left {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+.am-dm-step-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.62rem;
+    border-radius: 999px;
+    background: #E6F7F5;
+    color: #008276;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+.am-dm-sec-title {
+    font-family: "Plus Jakarta Sans", Inter, sans-serif;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #0D1E38;
+    letter-spacing: -0.02em;
+}
+.am-dm-sec-sub {
+    font-size: 0.8rem;
+    color: #64748B;
+}
+.am-dm-funnel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.78rem;
+    margin-top: 0.25rem;
+}
+.am-dm-funnel-item {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.72rem 0.88rem;
+}
+.am-dm-funnel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.42rem;
+}
+.am-dm-funnel-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0D1E38;
+}
+.am-dm-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    flex-shrink: 0;
+}
+.am-dm-funnel-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.am-dm-funnel-val {
+    font-family: "Plus Jakarta Sans", Inter, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0D1E38;
+}
+.am-dm-drop-pill {
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: #FEF2F2;
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+}
+.am-dm-base-pill {
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: #E6F7F5;
+    color: #008276;
+    border: 1px solid #A7F3D0;
+}
+.am-dm-track {
+    width: 100%;
+    height: 7px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.am-dm-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+.am-dm-funnel-foot {
+    margin-top: 0.9rem;
+    background: #E6F7F5;
+    border: 1px solid #99F6E4;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #0D1E38;
+}
+.am-dm-subhead {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    margin: 0.1rem 0 0.55rem;
+}
+.am-dm-feat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 0.95rem;
+}
+.am-dm-feat-item {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.65rem 0.78rem;
+}
+.am-dm-feat-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0D1E38;
+    margin-bottom: 0.2rem;
+}
+.am-dm-feat-desc {
+    font-size: 0.74rem;
+    color: #475569;
+    line-height: 1.42;
+}
+.am-dm-col-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+}
+.am-dm-col-item {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+}
+.am-dm-col-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    margin-bottom: 0.28rem;
+}
+.am-dm-col-name {
+    font-weight: 600;
+    color: #0D1E38;
+}
+.am-dm-col-stat {
+    font-weight: 700;
+    font-size: 0.72rem;
+}
+.am-dm-note {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-left: 3px solid #019F90;
+    border-radius: 8px;
+    padding: 0.58rem 0.82rem;
+    font-size: 0.77rem;
+    color: #475569;
+    line-height: 1.48;
+    margin-top: 0.65rem;
+}
+.am-dm-ex-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    margin-top: 0.25rem;
+}
+.am-dm-ex-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 0.5rem 0.78rem;
+}
+.am-dm-ex-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0D1E38;
+}
+.am-dm-ex-meta {
+    font-size: 0.72rem;
+    color: #64748B;
+}
+.am-dm-ex-price {
+    font-family: "Plus Jakarta Sans", Inter, sans-serif;
+    font-size: 0.83rem;
+    font-weight: 800;
+    color: #019F90;
+    text-align: right;
+    white-space: nowrap;
+}
+.am-dm-seg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.62rem;
+}
+.am-dm-seg-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.68rem 0.85rem;
+}
+.am-dm-seg-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.48rem;
+}
+.am-dm-seg-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0D1E38;
+}
+.am-dm-seg-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.am-dm-seg-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.56rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #0D1E38;
+    white-space: nowrap;
+}
+.am-dm-seg-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-bottom: 0.48rem;
+}
+.am-dm-seg-m-lbl {
+    font-size: 0.68rem;
+    color: #64748B;
+    line-height: 1.2;
+}
+.am-dm-seg-m-val {
+    font-family: "Plus Jakarta Sans", Inter, sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0D1E38;
+    margin-top: 0.08rem;
+}
+@media (max-width: 768px) {
+    .am-dm-feat-grid,
+    .am-dm-col-grid {
+        grid-template-columns: 1fr;
+    }
+    .am-dm-seg-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>
+"""
+st.markdown(DM_CSS, unsafe_allow_html=True)
+
+
+def _section_heading(step_label: str, title: str, subtitle: str) -> None:
+    st.markdown(
+        f'<div class="am-dm-sec-head">'
+        f'<div class="am-dm-sec-left">'
+        f'<span class="am-dm-step-pill">{html.escape(step_label)}</span>'
+        f'<div class="am-dm-sec-title">{html.escape(title)}</div>'
+        f'</div>'
+        f'<div class="am-dm-sec-sub">{html.escape(subtitle)}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
+
 page_header(
     icon="settings",
     title="Data & Model",
@@ -67,133 +394,174 @@ if archive.empty:
 # ===========================================================================
 # BAGIAN 1: PREPROCESSING & KUALITAS DATA
 # ===========================================================================
-st.markdown(
-    "<div style='font-family:\"Plus Jakarta Sans\",Inter,sans-serif;font-size:1.22rem;font-weight:800;color:#0D1E38;margin:0.2rem 0 0.75rem;'>"
-    "Pipa Pembersihan & Kualitas Data (Preprocessing)</div>",
-    unsafe_allow_html=True,
+_section_heading(
+    "01 · Preprocessing",
+    "Pipa Pembersihan & Kualitas Data",
+    "Audit penyaringan listing mentah hingga kesiapan fitur pemodelan",
 )
 
-col_funnel_tbl, col_funnel_viz = st.columns(2, gap="medium")
 funnel_df = build_preprocessing_funnel(audit)
+raw_n = int(audit.get("raw_rows", 10563))
+clean_n = int(audit.get("clean_rows", len(archive)))
+removed_n = max(0, raw_n - clean_n)
+eff_pct = (clean_n / raw_n * 100) if raw_n else 0.0
 
-with col_funnel_tbl:
-    with section_card("Audit Tahap Pembersihan Data"):
-        disp_funnel = funnel_df.copy()
-        disp_funnel["Listing tersisa"] = disp_funnel["Listing tersisa"].map(lambda x: f"{int(x):,}".replace(",", "."))
-        if "Dibuang pada tahap ini" in disp_funnel.columns:
-            disp_funnel["Dibuang pada tahap ini"] = disp_funnel["Dibuang pada tahap ini"].map(
-                lambda x: f"{int(x):,}".replace(",", ".")
-            )
-        st.dataframe(disp_funnel, hide_index=True, width="stretch")
+core_cols = ["price", "mileage_km", "transmission", "fuel_type"]
+core_present = [c for c in core_cols if c in archive.columns]
+if core_present:
+    core_missing_rates = [(archive[c].isna() | archive[c].eq("")).mean() * 100 for c in core_present]
+    core_complete_pct = max(0.0, 100.0 - float(np.mean(core_missing_rates)))
+else:
+    core_complete_pct = 100.0
 
-        raw_n = audit.get("raw_rows", 10563)
-        clean_n = audit.get("clean_rows", len(archive))
-        eff_pct = (clean_n / raw_n * 100) if raw_n else 0
-        st.caption(
-            f"Retensi data bersih: **{clean_n:,} dari {raw_n:,} listing ({eff_pct:.1f}%)** "
-            "siap untuk analisis dan pelatihan model Machine Learning.".replace(",", ".")
-        )
-
-with col_funnel_viz:
-    with section_card("Visualisasi Retensi Observasi"):
-        max_funnel = float(funnel_df["Listing tersisa"].max()) if not funnel_df.empty else 1000.0
-        fig_funnel = go.Figure(
-            go.Bar(
-                x=funnel_df["Listing tersisa"],
-                y=funnel_df["Tahap"],
-                orientation="h",
-                marker=dict(
-                    color=["#0D1E38", "#007A6E", "#019F90", "#00B8A9", "#38D9A9"],
-                    cornerradius=4,
-                ),
-                text=[f"{v:,}".replace(",", ".") for v in funnel_df["Listing tersisa"]],
-                textposition="inside",
-                insidetextanchor="end",
-                textfont=dict(color="#FFFFFF", size=10, family="Inter, sans-serif"),
-                hovertemplate="Tahap: <b>%{y}</b><br>Tersisa: <b>%{x:,}</b><extra></extra>",
-            )
-        )
-        apply_chart_theme(fig_funnel)
-        fig_funnel.update_layout(
-            height=250,
-            margin=dict(l=10, r=10, t=10, b=10),
-            xaxis=dict(title=None, showgrid=True, gridcolor="#F1F5F9", range=[0, max_funnel * 1.18]),
-            yaxis=dict(title=None, showgrid=False, autorange="reversed"),
-        )
-        st.plotly_chart(fig_funnel, width="stretch", config={"displayModeBar": False}, key="chart_funnel_bar")
+prep_kpis = st.columns(4, gap="medium")
+with prep_kpis[0]:
+    kpi_card(
+        label="Data Mentah OLX",
+        value=f"{raw_n:,}".replace(",", "."),
+        icon="database",
+        subtext="Total listing hasil pengumpulan awal",
+    )
+with prep_kpis[1]:
+    kpi_card(
+        label="Listing Tersaring",
+        value=f"-{removed_n:,}".replace(",", "."),
+        icon="sliders",
+        subtext="Duplikat, luar DKI & outlier harga",
+    )
+with prep_kpis[2]:
+    kpi_card(
+        label="Data Bersih Siap Model",
+        value=f"{clean_n:,}".replace(",", "."),
+        icon="check-circle",
+        subtext=f"Retensi {eff_pct:.1f}% dari total data awal",
+    )
+with prep_kpis[3]:
+    kpi_card(
+        label="Kelengkapan Fitur Inti",
+        value=f"{core_complete_pct:.1f}%",
+        icon="layers",
+        subtext="Harga, KM, Transmisi & BBM bersih",
+    )
 
 st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
-col_steps, col_missing = st.columns(2, gap="medium")
+col_funnel, col_feat = st.columns(2, gap="medium")
 
-with col_steps:
-    with section_card("Standardisasi Fitur & Penanganan Nilai Kosong"):
-        st.markdown(
-            f"""
-            - **Rekayasa Odometer (`mileage_km`)**: Mengonversi rentang teks OLX ke titik tengah numerik (mis. *20-25 rb* -> *22.500 km*).
-            - **Inferensi Kapasitas Mesin (`engine_cc`)**: Mengisi **{audit.get('engine_cc_from_variant_rows', 217):,} nilai** kosong dari angka liter pada judul iklan.
-            - **Normalisasi Kategori & Wilayah**: Menyeragamkan penamaan 5 kota DKI Jakarta, transmisi (`Automatic`/`Manual`), serta 4 jenis BBM.
-            - **Kesiapan Fitur Inti Pemodelan**: Kolom `Harga`, `Kilometer`, `Transmisi`, dan `Bahan Bakar` bersih dengan **0.0% nilai kosong** sebelum masuk ke tahap klasterisasi & regresi.
-            """.replace(",", ".")
+with col_funnel:
+    with section_card("Alur Retensi & Penyaringan Data", key="dm_prep_left"):
+        stage_rows = funnel_df.copy()
+        if len(stage_rows) > 4:
+            stage_rows = stage_rows.iloc[:4].copy()
+
+        stage_colors = ["#0D1E38", "#007A6E", "#019F90", "#00B8A9"]
+        funnel_items_html = []
+        max_stage = max(float(raw_n), 1.0)
+        for idx, row in enumerate(stage_rows.itertuples(index=False)):
+            stage_name = html.escape(str(row[0]))
+            remain = int(row[1])
+            dropped = int(row[2]) if len(row) > 2 else 0
+            bar_pct = max(4.0, min(100.0, remain / max_stage * 100.0))
+            color = stage_colors[idx % len(stage_colors)]
+            if idx == 0 or dropped <= 0:
+                pill_html = '<span class="am-dm-base-pill">Basis Awal</span>'
+            else:
+                pill_html = f'<span class="am-dm-drop-pill">-{dropped:,} dibuang</span>'.replace(",", ".")
+            remain_txt = f"{remain:,} unit".replace(",", ".")
+            funnel_items_html.append(
+                f'<div class="am-dm-funnel-item">'
+                f'<div class="am-dm-funnel-top">'
+                f'<div class="am-dm-funnel-name"><span class="am-dm-num-badge" style="background:{color};">0{idx + 1}</span><span>{stage_name}</span></div>'
+                f'<div class="am-dm-funnel-right">{pill_html}<span class="am-dm-funnel-val">{remain_txt}</span></div>'
+                f'</div>'
+                f'<div class="am-dm-track"><div class="am-dm-fill" style="width:{bar_pct:.1f}%;background:{color};"></div></div>'
+                f'</div>'
+            )
+
+        clean_fmt = f"{clean_n:,}".replace(",", ".")
+        raw_fmt = f"{raw_n:,}".replace(",", ".")
+        funnel_html = (
+            '<div class="am-dm-funnel-list">'
+            + "".join(funnel_items_html)
+            + '</div>'
+            + f'<div class="am-dm-funnel-foot">'
+            f'<span><b>Dataset Final Siap Model</b> (K-Means &amp; Random Forest)</span>'
+            f'<span><b>{clean_fmt}</b> / {raw_fmt} ({eff_pct:.1f}%)</span>'
+            f'</div>'
+        )
+        st.markdown(funnel_html, unsafe_allow_html=True)
+
+with col_feat:
+    with section_card("Rekayasa Fitur & Kelengkapan Kolom", key="dm_prep_right"):
+        inferred_cc = f"{int(audit.get('engine_cc_from_variant_rows', 217)):,}".replace(",", ".")
+        feat_cards_html = (
+            '<div class="am-dm-subhead">Standardisasi &amp; Ekstraksi Fitur</div>'
+            '<div class="am-dm-feat-grid">'
+            '<div class="am-dm-feat-item">'
+            '<div class="am-dm-feat-title">1. Odometer (mileage_km)</div>'
+            '<div class="am-dm-feat-desc">Rentang teks OLX dikonversi ke titik tengah numerik (mis. 20-25 rb ke 22.500 km).</div>'
+            '</div>'
+            '<div class="am-dm-feat-item">'
+            '<div class="am-dm-feat-title">2. Kapasitas Mesin (engine_cc)</div>'
+            f'<div class="am-dm-feat-desc">Mengisi {inferred_cc} nilai kosong otomatis dari informasi liter di judul iklan.</div>'
+            '</div>'
+            '<div class="am-dm-feat-item">'
+            '<div class="am-dm-feat-title">3. Normalisasi Kategori</div>'
+            '<div class="am-dm-feat-desc">Penamaan 5 kota DKI Jakarta, transmisi (Automatic/Manual), dan 4 jenis BBM diseragamkan.</div>'
+            '</div>'
+            '<div class="am-dm-feat-item">'
+            '<div class="am-dm-feat-title">4. Kesiapan Fitur Inti</div>'
+            '<div class="am-dm-feat-desc">Kolom Harga, Kilometer, Transmisi, dan BBM memiliki 0,0% nilai kosong sebelum modeling.</div>'
+            '</div>'
+            '</div>'
         )
 
-with col_missing:
-    with section_card("Proporsi Kolom Kosong (Missing Values %)"):
         key_cols = {
-            "body_type": "Tipe Bodi",
-            "engine_cc": "Kapasitas Mesin",
-            "variant": "Varian Iklan",
-            "year": "Tahun Kendaraan",
-            "fuel_type": "Bahan Bakar",
-            "transmission": "Transmisi",
-            "mileage_km": "Kilometer",
             "price": "Harga",
+            "mileage_km": "Kilometer",
+            "transmission": "Transmisi",
+            "fuel_type": "Bahan Bakar",
+            "year": "Tahun Kendaraan",
+            "variant": "Varian Iklan",
+            "engine_cc": "Kapasitas Mesin",
+            "body_type": "Tipe Bodi",
         }
-        miss_pct = []
+        col_items_html = []
         for col, lbl in key_cols.items():
             if col in archive:
-                pct = (archive[col].isna() | archive[col].eq("")).mean() * 100
+                miss_p = float((archive[col].isna() | archive[col].eq("")).mean() * 100)
             else:
-                pct = 0.0
-            miss_pct.append({"Fitur": lbl, "Kosong (%)": pct})
-
-        miss_df = pd.DataFrame(miss_pct).sort_values("Kosong (%)", ascending=True)
-
-        fig_miss = go.Figure(
-            go.Bar(
-                x=miss_df["Kosong (%)"],
-                y=miss_df["Fitur"],
-                orientation="h",
-                marker=dict(color="#019F90", cornerradius=4),
-                text=[f"{v:.1f}%" for v in miss_df["Kosong (%)"]],
-                textposition="outside",
-                cliponaxis=False,
-                hovertemplate="Fitur: <b>%{y}</b><br>Nilai Kosong: <b>%{x:.2f}%</b><extra></extra>",
+                miss_p = 0.0
+            comp_p = max(0.0, 100.0 - miss_p)
+            bar_color = "#019F90" if miss_p < 0.05 else "#0D1E38"
+            stat_txt = "100% terisi" if miss_p < 0.05 else f"{comp_p:.1f}% (kosong {miss_p:.1f}%)"
+            stat_color = "#008276" if miss_p < 0.05 else "#475569"
+            col_items_html.append(
+                f'<div class="am-dm-col-item">'
+                f'<div class="am-dm-col-top"><span class="am-dm-col-name">{html.escape(lbl)}</span>'
+                f'<span class="am-dm-col-stat" style="color:{stat_color};">{stat_txt}</span></div>'
+                f'<div class="am-dm-track" style="height:5px;"><div class="am-dm-fill" style="width:{comp_p:.1f}%;background:{bar_color};"></div></div>'
+                f'</div>'
             )
+
+        cols_html = (
+            feat_cards_html
+            + '<div class="am-dm-subhead">Tingkat Kelengkapan 8 Kolom Utama</div>'
+            + '<div class="am-dm-col-grid">'
+            + "".join(col_items_html)
+            + '</div>'
         )
-        apply_chart_theme(fig_miss)
-        fig_miss.update_layout(
-            height=260,
-            margin=dict(l=10, r=40, t=10, b=10),
-            xaxis=dict(
-                title="Persentase Kosong (%)",
-                range=[0, max(12, miss_df["Kosong (%)"].max() * 1.25)],
-                showgrid=True,
-                gridcolor="#F1F5F9",
-            ),
-            yaxis=dict(title=None, showgrid=False),
-        )
-        st.plotly_chart(fig_miss, width="stretch", config={"displayModeBar": False}, key="chart_missing_bar")
+        st.markdown(cols_html, unsafe_allow_html=True)
 
 st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
 
 # ===========================================================================
 # BAGIAN 2: SEGMENTASI PASAR (K-MEANS CLUSTERING)
 # ===========================================================================
-st.markdown(
-    "<div style='font-family:\"Plus Jakarta Sans\",Inter,sans-serif;font-size:1.22rem;font-weight:800;color:#0D1E38;margin:0.2rem 0 0.75rem;'>"
-    "Segmentasi Pasar Mobil Bekas (K-Means Clustering)</div>",
-    unsafe_allow_html=True,
+_section_heading(
+    "02 · Segmentasi",
+    "Segmentasi Pasar Mobil Bekas (K-Means Clustering)",
+    "Pemetaan 4 klaster harga-usia-odometer menggunakan PCA 2D dan profil persona pasar",
 )
 
 
@@ -222,10 +590,35 @@ def _get_clustering_artifacts(df: pd.DataFrame):
 
 segmented, summary, pca_df, exp_var = _get_clustering_artifacts(archive)
 
+SEG_ORDER = ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"]
+SEG_SPEC = {
+    "Segmen 1": {
+        "color": "#0D1E38",
+        "title": "Ekonomis & Komuter Entry",
+        "range": "< Rp 150 Jt",
+    },
+    "Segmen 2": {
+        "color": "#019F90",
+        "title": "Sweet Spot Keluarga & Komuter",
+        "range": "Rp 200-500 Jt",
+    },
+    "Segmen 3": {
+        "color": "#155E75",
+        "title": "Eksekutif & SUV Premium",
+        "range": "Rp 1-2,5 M",
+    },
+    "Segmen 4": {
+        "color": "#F59E0B",
+        "title": "Flagship, Supercar & Koleksi",
+        "range": "> Rp 3 M",
+    },
+}
+SEG_COLOR_MAP = {k: v["color"] for k, v in SEG_SPEC.items()}
+
 col_pca, col_prof = st.columns(2, gap="medium")
 
 with col_pca:
-    with section_card("Visualisasi Segmentasi Pasar dengan PCA 2D"):
+    with section_card("Visualisasi Segmentasi Pasar dengan PCA 2D", key="dm_seg_left"):
         plot_pca = pca_df.sample(min(1000, len(pca_df)), random_state=42) if len(pca_df) > 1000 else pca_df
 
         fig_pca = px.scatter(
@@ -233,7 +626,8 @@ with col_pca:
             x="pca_1",
             y="pca_2",
             color="market_segment",
-            color_discrete_sequence=["#019F90", "#0D1E38", "#00B8A9", "#F59E0B"],
+            category_orders={"market_segment": SEG_ORDER},
+            color_discrete_map=SEG_COLOR_MAP,
             render_mode="svg",
             labels={
                 "pca_1": f"Principal Component 1 ({exp_var[0]*100:.1f}% varians)",
@@ -243,99 +637,111 @@ with col_pca:
             hover_data={"make": True, "model": True, "year": True, "pca_1": False, "pca_2": False},
         )
         apply_chart_theme(fig_pca)
-        fig_pca.update_traces(marker=dict(size=5, opacity=0.7))
+        fig_pca.update_traces(marker=dict(size=5.5, opacity=0.72))
         fig_pca.update_layout(
-            height=410,
-            margin=dict(l=10, r=10, t=10, b=10),
-            legend=dict(orientation="h", y=-0.22, x=0.5, xanchor="center", font=dict(size=10)),
+            height=340,
+            margin=dict(l=8, r=8, t=34, b=8),
+            legend=dict(
+                orientation="h",
+                y=1.1,
+                x=0.5,
+                xanchor="center",
+                title_text="",
+                font=dict(size=10.5),
+            ),
             xaxis=dict(title=f"PCA-1 ({exp_var[0]*100:.1f}%)", showgrid=True, gridcolor="#F1F5F9"),
             yaxis=dict(title=f"PCA-2 ({exp_var[1]*100:.1f}%)", showgrid=True, gridcolor="#F1F5F9"),
         )
         st.plotly_chart(fig_pca, width="stretch", config={"displayModeBar": False}, key="chart_pca_scatter")
 
-        # Interaktif: pilih segmen untuk melihat 3 contoh mobil nyata tepat di bawah grafik PCA 2D
+        st.markdown(
+            f'<div class="am-dm-note" style="margin-top:0.2rem;margin-bottom:0.65rem;">'
+            f'Proyeksi PCA 2D mereduksi 4 dimensi fitur (Harga, Tahun, Odometer, CC) dengan total varians terjelaskan '
+            f'<b>{(exp_var[0] + exp_var[1]) * 100:.1f}%</b> dari algoritma K-Means (Unsupervised Learning).'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
         seg_choice = st.selectbox(
             "Lihat 3 Contoh Mobil Nyata per Segmen:",
-            ["Segmen 1", "Segmen 2", "Segmen 3", "Segmen 4"],
+            SEG_ORDER,
             index=1,
             key="prep_seg_example_sel",
         )
         seg_ex_df = segmented[segmented["market_segment"].eq(seg_choice)].dropna(subset=["price"]).head(3)
         if not seg_ex_df.empty:
-            ex_lines = []
+            ex_rows = []
             for _, ex in seg_ex_df.iterrows():
                 yr_s = int(ex["year"]) if pd.notna(ex.get("year")) else "-"
-                ex_lines.append(
-                    f"<b>{ex.get('make', '')} {ex.get('model', '')} ({yr_s})</b> · "
-                    f"{format_rupiah_compact(ex['price'])} · {format_km(ex.get('mileage_km', 0))}"
+                car_lbl = html.escape(f"{ex.get('make', '')} {ex.get('model', '')} ({yr_s})")
+                sub_parts = [p for p in [str(ex.get("transmission", "") or ""), str(ex.get("fuel_type", "") or "")] if p]
+                sub_lbl = html.escape(" · ".join(sub_parts) if sub_parts else "Data OLX DKI")
+                price_lbl = html.escape(format_rupiah_compact(ex["price"]))
+                km_lbl = html.escape(format_km(ex.get("mileage_km", 0)))
+                ex_rows.append(
+                    f'<div class="am-dm-ex-row">'
+                    f'<div><div class="am-dm-ex-name">{car_lbl}</div><div class="am-dm-ex-meta">{sub_lbl}</div></div>'
+                    f'<div style="text-align:right;"><div class="am-dm-ex-price">{price_lbl}</div><div class="am-dm-ex-meta">{km_lbl}</div></div>'
+                    f'</div>'
                 )
-            st.markdown(
-                "<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.65rem 0.9rem;font-size:0.8rem;color:#334155;line-height:1.65;'>"
-                + "<br>".join(ex_lines)
-                + "</div>",
-                unsafe_allow_html=True,
-            )
+            st.markdown('<div class="am-dm-ex-list">' + "".join(ex_rows) + "</div>", unsafe_allow_html=True)
 
 with col_prof:
-    with section_card("Profil Statistik Tiap Segmen"):
-        disp_summary = summary.copy()
-        total_clustered = disp_summary["listings"].sum()
-        disp_summary["Pangsa (%)"] = (disp_summary["listings"] / total_clustered * 100).map(lambda x: f"{x:.1f}%")
-        disp_summary["Median Harga"] = disp_summary["median_price"].map(format_rupiah_compact)
-        disp_summary["Tahun"] = disp_summary["median_year"].map(lambda x: f"{x:.0f}" if pd.notna(x) else "-")
-        disp_summary["Median KM"] = disp_summary["median_mileage_km"].map(format_km)
+    with section_card("Profil & Persona 4 Segmen Pasar", key="dm_seg_right"):
+        ordered_summary = summary.copy()
+        ordered_summary["_ord"] = ordered_summary["market_segment"].map({s: i for i, s in enumerate(SEG_ORDER)})
+        ordered_summary = ordered_summary.sort_values("_ord").drop(columns=["_ord"])
+        total_clustered = float(ordered_summary["listings"].sum()) if not ordered_summary.empty else 1.0
 
-        show_summary = disp_summary[
-            ["market_segment", "listings", "Pangsa (%)", "Median Harga", "Tahun", "Median KM"]
-        ].rename(columns={"market_segment": "Segmen", "listings": "Unit"})
-
-        st.dataframe(show_summary, hide_index=True, width="stretch")
-        st.caption(
-            f"Angka Tahun & KM adalah nilai **median** tiap klaster (Segmen 4 banyak berisi unit baru/koleksi 0 km). "
-            f"Proyeksi PCA 2D mereduksi 4 fitur (Harga, Tahun, Odometer, CC) dengan varians terjelaskan "
-            f"**{(exp_var[0]+exp_var[1])*100:.1f}%** murni dari K-Means (Unsupervised Learning)."
-        )
-
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-        for _, s_row in summary.iterrows():
-            s_name = s_row["market_segment"]
+        seg_cards_html = []
+        for _, s_row in ordered_summary.iterrows():
+            s_name = str(s_row["market_segment"])
+            spec = SEG_SPEC.get(s_name, {"color": "#019F90", "title": s_name, "range": "-"})
+            s_color = spec["color"]
             s_unit = int(s_row["listings"])
-            s_pct = (s_unit / total_clustered * 100) if total_clustered else 0
-            s_yr = int(s_row["median_year"]) if pd.notna(s_row["median_year"]) else "-"
-            s_km = format_km(s_row["median_mileage_km"])
+            s_pct = (s_unit / total_clustered * 100.0) if total_clustered else 0.0
+            s_price = html.escape(format_rupiah_compact(s_row["median_price"]))
+            s_yr = str(int(s_row["median_year"])) if pd.notna(s_row["median_year"]) else "-"
+            s_km = html.escape(format_km(s_row["median_mileage_km"]))
+            unit_fmt = f"{s_unit:,}".replace(",", ".")
 
-            if s_name == "Segmen 1":
-                persona_title = "Segmen 1 - Ekonomis & Komuter Entry"
-                persona_desc = f"Harga: < Rp 150 Jt · Tahun: ~{s_yr} · KM: {s_km} ({s_unit:,} unit, {s_pct:.1f}% pasar)".replace(",", ".")
-            elif s_name == "Segmen 2":
-                persona_title = "Segmen 2 - Sweet Spot Keluarga & Komuter"
-                persona_desc = f"Harga: Rp 200-500 Jt · Tahun: ~{s_yr} · KM: {s_km} ({s_unit:,} unit, {s_pct:.1f}% pasar)".replace(",", ".")
-            elif s_name == "Segmen 3":
-                persona_title = "Segmen 3 - Eksekutif & SUV Premium"
-                persona_desc = f"Harga: Rp 1-2,5 M · Tahun: ~{s_yr} · KM: {s_km} ({s_unit:,} unit, {s_pct:.1f}% pasar)".replace(",", ".")
-            else:
-                persona_title = "Segmen 4 - Flagship, Supercar & Koleksi"
-                persona_desc = f"Harga: > Rp 3 M · Tahun: ~{s_yr} · KM: {s_km} ({s_unit:,} unit, {s_pct:.1f}% pasar)".replace(",", ".")
-
-            st.markdown(
-                f"""
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:0.55rem 0.85rem; margin-bottom:0.4rem;">
-                    <div style="font-size:0.84rem; font-weight:700; color:#0D1E38;">{persona_title}</div>
-                    <div style="font-size:0.77rem; color:#475569;">{persona_desc}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            seg_cards_html.append(
+                f'<div class="am-dm-seg-card">'
+                f'<div class="am-dm-seg-top">'
+                f'<div class="am-dm-seg-title"><span class="am-dm-seg-dot" style="background:{s_color};"></span>'
+                f'<span>{html.escape(s_name)} - {html.escape(spec["title"])}</span></div>'
+                f'<span class="am-dm-seg-pill">{unit_fmt} unit · {s_pct:.1f}%</span>'
+                f'</div>'
+                f'<div class="am-dm-seg-metrics">'
+                f'<div><div class="am-dm-seg-m-lbl">Median Harga</div><div class="am-dm-seg-m-val">{s_price}</div></div>'
+                f'<div><div class="am-dm-seg-m-lbl">Rentang Umum</div><div class="am-dm-seg-m-val">{html.escape(spec["range"])}</div></div>'
+                f'<div><div class="am-dm-seg-m-lbl">Tahun Median</div><div class="am-dm-seg-m-val">{s_yr}</div></div>'
+                f'<div><div class="am-dm-seg-m-lbl">Odometer Median</div><div class="am-dm-seg-m-val">{s_km}</div></div>'
+                f'</div>'
+                f'<div class="am-dm-track" style="height:4px;"><div class="am-dm-fill" style="width:{max(3.0, s_pct):.1f}%;background:{s_color};"></div></div>'
+                f'</div>'
             )
+
+        prof_html = (
+            '<div class="am-dm-seg-list">'
+            + "".join(seg_cards_html)
+            + '</div>'
+            + '<div class="am-dm-note">'
+            'Angka Tahun dan Odometer pada setiap kartu merupakan nilai <b>median</b> tiap klaster '
+            '(Segmen 4 banyak berisi unit baru atau koleksi 0 km). Warna titik sinkron dengan legenda grafik PCA 2D.'
+            '</div>'
+        )
+        st.markdown(prof_html, unsafe_allow_html=True)
 
 st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
 
 # ===========================================================================
 # BAGIAN 3: EVALUASI MODEL PREDIKSI HARGA (MACHINE LEARNING)
 # ===========================================================================
-st.markdown(
-    "<div style='font-family:\"Plus Jakarta Sans\",Inter,sans-serif;font-size:1.22rem;font-weight:800;color:#0D1E38;margin:0.2rem 0 0.75rem;'>"
-    "Evaluasi Model Prediksi Harga (Machine Learning)</div>",
-    unsafe_allow_html=True,
+_section_heading(
+    "03 · Prediksi Harga",
+    "Evaluasi Model Prediksi Harga (Machine Learning)",
+    "Perbandingan 6 kandidat regresi dan performa Random Forest pada data uji 20%",
 )
 
 metadata = load_model_metadata()
