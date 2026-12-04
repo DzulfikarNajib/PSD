@@ -73,7 +73,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-col_funnel_tbl, col_funnel_viz = st.columns([1.1, 1], gap="medium")
+col_funnel_tbl, col_funnel_viz = st.columns(2, gap="medium")
 funnel_df = build_preprocessing_funnel(audit)
 
 with col_funnel_tbl:
@@ -124,7 +124,7 @@ with col_funnel_viz:
 
 st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
-col_steps, col_missing = st.columns([1.2, 1], gap="medium")
+col_steps, col_missing = st.columns(2, gap="medium")
 
 with col_steps:
     with section_card("Aturan & Langkah Pembersihan Aktual"):
@@ -223,7 +223,7 @@ def _get_clustering_artifacts(df: pd.DataFrame):
 
 segmented, summary, pca_df, exp_var = _get_clustering_artifacts(archive)
 
-col_pca, col_prof = st.columns([1.2, 1], gap="medium")
+col_pca, col_prof = st.columns(2, gap="medium")
 
 with col_pca:
     with section_card("Visualisasi Segmentasi Pasar dengan PCA 2D"):

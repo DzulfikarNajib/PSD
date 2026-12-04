@@ -33,15 +33,16 @@ apply_theme()
 # ---------------------------------------------------------------------------
 eda_css = (
     "<style>"
-    ".am-eda-hero-hdr{background:linear-gradient(135deg,#E6F7F5 0%,#F4FCFA 55%,#FFFFFF 100%);border:1px solid #BCE5DF;border-radius:14px;padding:1.05rem 1.25rem;margin-bottom:0.85rem;}"
+    "div[class*='st-key-eda_hero_box']{background:linear-gradient(135deg,#E6F7F5 0%,#F4FCFA 55%,#FFFFFF 100%) !important;border:1px solid #BCE5DF !important;border-radius:14px !important;padding:0.95rem 1.15rem !important;margin-bottom:0.75rem !important;height:auto !important;flex:0 0 auto !important;}"
+    "[data-testid='stLayoutWrapper']:has(div[class*='st-key-eda_hero_box']){height:auto !important;flex:0 0 auto !important;}"
     ".am-eda-title-row{display:flex;align-items:center;gap:0.65rem;}"
     ".am-eda-icon-box{width:34px;height:34px;border-radius:9px;background:#FFFFFF;border:1px solid #BCE5DF;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}"
     ".am-eda-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.4rem;font-weight:800;color:#0D1E38;letter-spacing:-0.02em;line-height:1.15;}"
     ".am-eda-sub{font-size:0.81rem;color:#475569;margin-top:0.15rem;}"
-    ".am-eda-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.65rem;margin-top:0.75rem;}"
-    ".am-eda-strip-item{display:flex;align-items:center;gap:0.55rem;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:0.5rem 0.7rem;}"
+    ".am-eda-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.65rem;margin-top:0.6rem;}"
+    ".am-eda-strip-item{display:flex;align-items:center;gap:0.55rem;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:0.55rem 0.75rem;}"
     ".am-eda-strip-ico{width:30px;height:30px;border-radius:8px;background:#E6F7F5;display:flex;align-items:center;justify-content:center;flex-shrink:0;}"
-    ".am-eda-strip-val{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.95rem;font-weight:800;color:#0D1E38;line-height:1.15;}"
+    ".am-eda-strip-val{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.94rem;font-weight:800;color:#0D1E38;line-height:1.15;white-space:nowrap;}"
     ".am-eda-strip-lbl{font-size:0.7rem;color:#64748B;line-height:1.2;}"
     ".am-eda-mini{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:0.95rem 1.05rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;}"
     "[data-testid='stColumn']:has(.am-eda-mini) [data-testid='stElementContainer']:has(.am-eda-mini),"
@@ -59,7 +60,8 @@ eda_css = (
     ".am-eda-leg-row{display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;padding:0.18rem 0;}"
     ".am-eda-leg-l{display:flex;align-items:center;gap:0.4rem;color:#334155;font-weight:500;}"
     ".am-eda-dot{width:8px;height:8px;border-radius:999px;flex-shrink:0;}"
-    ".am-eda-filter-status{min-height:2.55rem;display:flex;align-items:center;justify-content:center;gap:0.45rem;background:#E6F7F5;border:1px solid #019F90;border-radius:999px;padding:0.25rem 0.85rem;text-align:center;box-sizing:border-box;}"
+    ".am-eda-filter-lbl{font-size:0.875rem;font-weight:400;color:#0D1E38;line-height:1.4;margin-bottom:0.32rem;}"
+    ".am-eda-filter-status{height:2.5rem;display:flex;align-items:center;justify-content:center;gap:0.45rem;background:#E6F7F5;border:1px solid #019F90;border-radius:10px;padding:0 0.85rem;text-align:center;box-sizing:border-box;white-space:nowrap;}"
     ".am-eda-card-hdr{margin-bottom:0.45rem;}"
     ".am-eda-card-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.02rem;font-weight:700;color:#0D1E38;letter-spacing:-0.015em;line-height:1.25;}"
     ".am-eda-card-takeaway{font-size:0.77rem;color:#475569;margin-top:0.14rem;line-height:1.4;}"
@@ -261,20 +263,34 @@ top_l, top_r = st.columns([1.05, 1.15], gap="medium")
 
 with top_l:
     with st.container(border=True, key="eda_left_map_panel"):
-        hl_col, hr_col = st.columns([2.2, 1], vertical_alignment="center")
-        with hl_col:
-            ico_hdr = get_lucide_icon("trending-up", size=18, color="#019F90")
+        with st.container(border=True, key="eda_hero_box"):
+            hl_col, hr_col = st.columns([2.15, 1.05], vertical_alignment="center")
+            with hl_col:
+                ico_hdr = get_lucide_icon("trending-up", size=18, color="#019F90")
+                title_html = (
+                    '<div class="am-eda-title-row">'
+                    f'<span class="am-eda-icon-box">{ico_hdr}</span>'
+                    '<div>'
+                    '<div class="am-eda-title">Analisis Pasar</div>'
+                    '<div class="am-eda-sub">Klik wilayah pada peta untuk zoom otomatis &amp; filter profil kota DKI</div>'
+                    '</div></div>'
+                )
+                st.markdown(title_html, unsafe_allow_html=True)
+            with hr_col:
+                if active_region != "Semua Wilayah DKI":
+                    if st.button("Reset ke Semua DKI", use_container_width=True, key="btn_reset_map_zoom"):
+                        st.session_state["eda_selected_region"] = "Semua Wilayah DKI"
+                        st.rerun()
+                else:
+                    st.markdown(
+                        '<div style="text-align:right;font-size:0.74rem;color:#008276;font-weight:600;">Klik poligon kota<br>untuk melihat detail</div>',
+                        unsafe_allow_html=True,
+                    )
+
             pin_ico = get_lucide_icon("map-pin", size=15, color="#019F90")
             car_ico = get_lucide_icon("car", size=15, color="#019F90")
             bn_ico = get_lucide_icon("banknote", size=15, color="#019F90")
-            hero_strip_html = (
-                '<div class="am-eda-hero-hdr">'
-                '<div class="am-eda-title-row">'
-                f'<span class="am-eda-icon-box">{ico_hdr}</span>'
-                '<div>'
-                '<div class="am-eda-title">Analisis Pasar</div>'
-                '<div class="am-eda-sub">Klik wilayah pada peta untuk zoom otomatis &amp; filter profil kota DKI</div>'
-                '</div></div>'
+            strip_html = (
                 '<div class="am-eda-strip">'
                 f'<div class="am-eda-strip-item"><div class="am-eda-strip-ico">{pin_ico}</div>'
                 f'<div><div class="am-eda-strip-val">{html.escape(reg_title)}</div><div class="am-eda-strip-lbl">Wilayah Aktif</div></div></div>'
@@ -282,19 +298,9 @@ with top_l:
                 f'<div><div class="am-eda-strip-val">{reg_total:,} Unit</div><div class="am-eda-strip-lbl">{reg_share:.1f}% pangsa DKI</div></div></div>'.replace(",", ".")
                 + f'<div class="am-eda-strip-item"><div class="am-eda-strip-ico">{bn_ico}</div>'
                 f'<div><div class="am-eda-strip-val">{format_rupiah_compact(reg_med_price)}</div><div class="am-eda-strip-lbl">Median Harga</div></div></div>'
-                '</div></div>'
+                '</div>'
             )
-            st.markdown(hero_strip_html, unsafe_allow_html=True)
-        with hr_col:
-            if active_region != "Semua Wilayah DKI":
-                if st.button("Reset ke Semua DKI", use_container_width=True, key="btn_reset_map_zoom"):
-                    st.session_state["eda_selected_region"] = "Semua Wilayah DKI"
-                    st.rerun()
-            else:
-                st.markdown(
-                    '<div style="text-align:right;font-size:0.74rem;color:#64748B;font-weight:600;">Klik poligon kota<br>untuk melihat detail</div>',
-                    unsafe_allow_html=True,
-                )
+            st.markdown(strip_html, unsafe_allow_html=True)
 
         # Choropleth Map DKI Jakarta
         if active_region != "Semua Wilayah DKI":
@@ -558,7 +564,7 @@ filtered = (
 scope_label = active_region if active_region != "Semua Wilayah DKI" else "DKI Jakarta"
 
 with st.container(border=True, key="eda_filter_bar"):
-    qf_c1, qf_c2, qf_c3 = st.columns([1.05, 1.05, 1.35], vertical_alignment="bottom", gap="medium")
+    qf_c1, qf_c2, qf_c3 = st.columns([1.05, 1.05, 1.35], vertical_alignment="top", gap="medium")
     with qf_c1:
         trans_choice = st.selectbox(
             "Filter Transmisi (Grafik di Bawah)",
@@ -582,6 +588,7 @@ with st.container(border=True, key="eda_filter_bar"):
 
     with qf_c3:
         status_pill_html = (
+            '<div class="am-eda-filter-lbl">Cakupan Data Aktif</div>'
             '<div class="am-eda-filter-status">'
             f'<span style="font-size:0.82rem;font-weight:800;color:#019F90;">{len(filtered):,} unit aktif</span>'.replace(",", ".")
             + f'<span style="font-size:0.77rem;font-weight:600;color:#0D1E38;">· {html.escape(scope_label)} ({html.escape(trans_choice)} · {html.escape(fuel_choice)})</span>'

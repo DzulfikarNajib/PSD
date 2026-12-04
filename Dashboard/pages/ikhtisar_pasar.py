@@ -122,14 +122,16 @@ home_css = (
     ".am-home-city-right{text-align:right;flex-shrink:0;}"
     ".am-home-city-cnt{font-size:0.8rem;font-weight:700;color:#0D1E38;line-height:1.2;}"
     ".am-home-city-pct{display:inline-block;margin-top:0.1rem;padding:0.08rem 0.42rem;border-radius:999px;background:#E6F7F5;color:#008276;font-size:0.68rem;font-weight:700;}"
-    ".am-home-kpi-stack{display:flex;flex-direction:column;gap:0.75rem;margin-bottom:0.25rem;}"
-    ".am-home-kpi{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:0.95rem 1.15rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;}"
+    ".am-home-kpi-stack{height:100%;display:flex;flex-direction:column;gap:0.75rem;margin-bottom:0 !important;}"
+    "[data-testid='stColumn']:has(.am-home-kpi-stack) [data-testid='stElementContainer']:has(.am-home-kpi-stack),"
+    "[data-testid='stColumn']:has(.am-home-kpi-stack) [data-testid='stMarkdownContainer']:has(.am-home-kpi-stack){height:100% !important;}"
+    ".am-home-kpi{flex:1;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;gap:0.65rem;box-sizing:border-box;}"
     ".am-home-kpi-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:0.88rem;font-weight:700;color:#0D1E38;line-height:1.25;}"
     ".am-home-kpi-sub{font-size:0.74rem;color:#64748B;margin-bottom:0.45rem;}"
     ".am-home-kpi-val{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.55rem;font-weight:800;color:#0D1E38;letter-spacing:-0.025em;line-height:1.1;margin-bottom:0.35rem;}"
     ".am-home-kpi-val span{font-size:0.86rem;font-weight:600;color:#475569;margin-left:0.2rem;}"
     ".am-home-kpi-pill{display:inline-flex;align-items:center;gap:0.25rem;padding:0.15rem 0.5rem;border-radius:999px;background:#E6F7F5;color:#008276;font-size:0.71rem;font-weight:700;}"
-    f"div[class*='st-key-home_bmw_cta']{{{bmw_bg_rule}border:1px solid #B7E4DF !important;border-radius:14px !important;padding:1.1rem 1.2rem !important;margin-bottom:0.75rem !important;}}"
+    f"div[class*='st-key-home_bmw_cta']{{{bmw_bg_rule}border:1px solid #B7E4DF !important;border-radius:14px !important;padding:1.1rem 1.2rem !important;margin-bottom:0 !important;}}"
     ".am-home-cta-eyebrow{display:inline-block;padding:0.18rem 0.58rem;border-radius:999px;background:#E6F7F5;color:#008276;font-size:0.7rem;font-weight:700;margin-bottom:0.45rem;}"
     ".am-home-cta-title{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:1.18rem;font-weight:800;color:#0D1E38;line-height:1.25;margin-bottom:0.32rem;max-width:250px;}"
     ".am-home-cta-desc{font-size:0.79rem;color:#334155;line-height:1.45;margin-bottom:0.75rem;max-width:265px;}"
@@ -305,6 +307,8 @@ with top_right:
             if st.button("Buka Cek Mobil dan Harga", type="secondary", use_container_width=True, key="btn_home_to_cek"):
                 st.switch_page("pages/cek_harga_iklan.py")
 
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
+
     # Wide Bar Chart below KPI + BMW CTA
     with st.container(border=True, key="home_year_chart_card"):
         hdr_l, hdr_r = st.columns([1.45, 1], gap="small")
@@ -362,7 +366,7 @@ with top_right:
             )
             apply_chart_theme(fig_yr)
             fig_yr.update_layout(
-                height=305,
+                height=335,
                 margin=dict(l=8, r=8, t=14, b=8),
                 xaxis=dict(title=None, showgrid=False, tickfont=dict(size=11, color="#0D1E38")),
                 yaxis=dict(title=None, showgrid=True, gridcolor="#F1F5F9", range=[0, max_yr_u * 1.18]),
@@ -411,7 +415,7 @@ with top_right:
             )
             apply_chart_theme(fig_seg)
             fig_seg.update_layout(
-                height=305,
+                height=335,
                 margin=dict(l=8, r=105, t=10, b=8),
                 xaxis=dict(title=None, showgrid=True, gridcolor="#F1F5F9", range=[0, max_s * 1.48]),
                 yaxis=dict(title=None, showgrid=False, tickfont=dict(size=11, color="#0D1E38")),
