@@ -11,12 +11,18 @@ Menampilkan:
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent.parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
+
+# Public deployments can disable the in-app retrain button so anonymous visitors
+# cannot trigger shared-CPU model refits. Set AUTOMATCH_DISABLE_RETRAIN=1 in the
+# host's secrets/environment to turn the button off; default stays enabled.
+RETRAIN_ENABLED = os.environ.get("AUTOMATCH_DISABLE_RETRAIN", "").strip().lower() not in {"1", "true", "yes"}
 
 import numpy as np
 import pandas as pd
@@ -274,7 +280,8 @@ with st.expander("Opsi Pemeliharaan: Latih & Evaluasi Ulang Model", expanded=Fal
     eligible, eligibility_message, model_data = training_eligibility(training_data)
     
     st.write(f"Basis data latih: **{len(model_data):,} listing unik tervalidasi**. {eligibility_message}")
-    if st.button("Jalankan Evaluasi Ulang Model", disabled=not eligible, type="primary"):
+    retrain_help = None if RETRAIN_ENABLED else "Dinonaktifkan lewat AUTOMATCH_DISABLE_RETRAIN=1 (mode deployment publik)."
+    if st.button("Jalankan Evaluasi Ulang Model", disabled=not eligible or not RETRAIN_ENABLED, type="primary", help=retrain_help):
         with st.spinner("Melatih dan membandingkan 6 kandidat model regresi..."):
             res = evaluate_regression_models(training_data)
             if res.get("status") == "ready":
