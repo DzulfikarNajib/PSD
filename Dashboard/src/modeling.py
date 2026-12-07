@@ -10,6 +10,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
@@ -129,9 +130,11 @@ def evaluate_regression_models(df: pd.DataFrame, model_path: str | Path | None =
         pipeline = Pipeline([("preprocessor", _preprocessor()), ("model", estimator)])
         pipeline.fit(X_train, y_train)
         predicted = pipeline.predict(X_test)
-        log_name = f"{name} · log target"
+        log_name = f"{name} \u00b7 log target"
+        # clone(estimator) keeps the raw-target pipeline untouched: sharing the same
+        # instance would let the log-target fit below refit it on transformed targets.
         log_pipeline = TransformedTargetRegressor(
-            regressor=Pipeline([("preprocessor", _preprocessor()), ("model", estimator)]),
+            regressor=Pipeline([("preprocessor", _preprocessor()), ("model", clone(estimator))]),
             func=np.log1p, inverse_func=np.expm1, check_inverse=False,
         ).fit(X_train, y_train)
         for candidate_name, candidate_pipeline, transform, candidate_prediction in (
@@ -160,14 +163,14 @@ def evaluate_regression_models(df: pd.DataFrame, model_path: str | Path | None =
             y_test.to_numpy(), holdout_prediction, X_test["make"].to_numpy(), X_test["year"].to_numpy()
         )
     ]
-    base_name = winner.replace(" · log target", "")
+    base_name = winner.replace(" \u00b7 log target", "")
     if target_transforms[winner] == "log1p":
         final_pipeline = TransformedTargetRegressor(
-            regressor=Pipeline([("preprocessor", _preprocessor()), ("model", estimators[base_name])]),
+            regressor=Pipeline([("preprocessor", _preprocessor()), ("model", clone(estimators[base_name]))]),
             func=np.log1p, inverse_func=np.expm1, check_inverse=False,
         )
     else:
-        final_pipeline = Pipeline([("preprocessor", _preprocessor()), ("model", estimators[base_name])])
+        final_pipeline = Pipeline([("preprocessor", _preprocessor()), ("model", clone(estimators[base_name]))])
     final_pipeline.fit(X, y)
     destination = Path(model_path) if model_path else MODEL_PATH
     metrics_destination = Path(metadata_path) if metadata_path else MODEL_METADATA_PATH

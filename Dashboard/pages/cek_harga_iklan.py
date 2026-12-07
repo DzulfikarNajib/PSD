@@ -330,7 +330,7 @@ with st.container(border=True, key="cek_top_toolbar"):
                 f'<div style="display:flex;align-items:center;justify-content:center;gap:0.45rem;min-height:2.4rem;'
                 f'background:#E6F7F5;border:1px solid #019F90;border-radius:999px;padding:0.2rem 0.9rem;">'
                 f'<span style="font-size:0.82rem;font-weight:800;color:#019F90;">{len(pool):,} mobil cocok</span>'.replace(",", ".")
-                + f'<span style="font-size:0.76rem;font-weight:600;color:#0D1E38;">· Rp {budget_sel[0]} Jt - {upper_lbl}</span>'
+                + f'<span style="font-size:0.76rem;font-weight:600;color:#0D1E38;">\u00b7 Rp {budget_sel[0]} Jt - {upper_lbl}</span>'
                 f'</div>'
             )
             st.markdown(badge_summary, unsafe_allow_html=True)
@@ -388,7 +388,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                     + pool_disp["year"].fillna(0).astype(int).astype(str)
                     + ") - "
                     + pool_disp["price"].map(format_rupiah_compact)
-                    + " · "
+                    + " \u00b7 "
                     + pool_disp["location_display"].astype(str)
                 )
 
@@ -570,14 +570,14 @@ with col_result:
             '</style>'
             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;">'
             '<div>'
-            '<div style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-size:1.05rem;font-weight:700;color:#0D1E38;line-height:1.25;">Detail Iklan Mobil &amp; Analisis Kewajaran Harga</div>'
+            '<div style="font-family:\\'Plus Jakarta Sans\\',Inter,sans-serif;font-size:1.05rem;font-weight:700;color:#0D1E38;line-height:1.25;">Detail Iklan Mobil &amp; Analisis Kewajaran Harga</div>'
             '<div style="font-size:0.71rem;font-weight:600;color:#64748B;letter-spacing:0.03em;text-transform:uppercase;margin-top:0.25rem;">KENDARAAN YANG DIANALISIS</div>'
             '</div>'
-            f'<div style="flex-shrink:0;"><span class="{badge_style}" style="font-size:0.86rem;padding:0.34rem 0.92rem;white-space:nowrap;">● {status_label}</span></div>'
+            f'<div style="flex-shrink:0;"><span class="{badge_style}" style="font-size:0.86rem;padding:0.34rem 0.92rem;white-space:nowrap;">\u25cf {status_label}</span></div>'
             '</div>'
             '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:0.35rem;">'
-            f'<div style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-size:1.24rem;font-weight:800;color:#0D1E38;line-height:1.25;">{safe_car_title}</div>'
-            f'<div style="font-family:\'Plus Jakarta Sans\',Inter,sans-serif;font-size:1.48rem;font-weight:800;color:#019F90;line-height:1.15;white-space:nowrap;flex-shrink:0;">{format_rupiah(asking_price)}</div>'
+            f'<div style="font-family:\\'Plus Jakarta Sans\\',Inter,sans-serif;font-size:1.24rem;font-weight:800;color:#0D1E38;line-height:1.25;">{safe_car_title}</div>'
+            f'<div style="font-family:\\'Plus Jakarta Sans\\',Inter,sans-serif;font-size:1.48rem;font-weight:800;color:#019F90;line-height:1.15;white-space:nowrap;flex-shrink:0;">{format_rupiah(asking_price)}</div>'
             '</div>'
         )
         st.markdown(header_html, unsafe_allow_html=True)
@@ -637,20 +637,33 @@ with col_result:
 
         with spec_col:
             cc_val = int(cur_feat.get("engine_cc", 0)) if cur_feat.get("engine_cc") else 0
+            # OLX-sourced text fields are seller-controlled; escape them all before
+            # they enter HTML rendered with unsafe_allow_html=True (stored-XSS surface).
+            spec_make = html.escape(str(cur_feat.get("make", "-") or "-"))
+            spec_model = html.escape(str(cur_feat.get("model", "-") or "-"))
+            spec_variant = html.escape(str(cur_feat.get("variant", "-") or "-"))
+            spec_year = html.escape(str(cur_feat.get("year", "-") or "-"))
+            spec_transmission = html.escape(str(cur_feat.get("transmission", "-") or "-"))
+            spec_fuel = html.escape(str(cur_feat.get("fuel_type", "-") or "-"))
+            spec_body = html.escape(str(cur_feat.get("body_type", "-") or "-"))
+            spec_color = html.escape(str(cur_feat.get("color", "-") or "-"))
+            spec_segment = html.escape(str(cur_feat.get("market_segment", "-") or "-"))
+            spec_location = html.escape(str(cur_feat.get("location", "-") or "-"))
+            spec_seller = html.escape(str(cur_feat.get("seller_type", "-") or "-"))
             st.markdown(
                 f"""
                 <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:10px; padding:0.75rem 0.95rem; min-height:270px; display:flex; flex-direction:column; justify-content:space-between; box-sizing:border-box;">
                     <div style="font-size:0.73rem; font-weight:700; color:#019F90; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:0.35rem;">
                         Spesifikasi Utama &amp; Detail Iklan
                     </div>
-                    <div class="listing-spec"><span>Merek &amp; Model</span><b>{cur_feat.get('make', '-')} {cur_feat.get('model', '-')}</b></div>
-                    <div class="listing-spec"><span>Varian</span><b>{cur_feat.get('variant', '-')}</b></div>
-                    <div class="listing-spec"><span>Tahun &amp; Transmisi</span><b>{cur_feat.get('year', '-')} · {cur_feat.get('transmission', '-')}</b></div>
+                    <div class="listing-spec"><span>Merek &amp; Model</span><b>{spec_make} {spec_model}</b></div>
+                    <div class="listing-spec"><span>Varian</span><b>{spec_variant}</b></div>
+                    <div class="listing-spec"><span>Tahun &amp; Transmisi</span><b>{spec_year} \u00b7 {spec_transmission}</b></div>
                     <div class="listing-spec"><span>Jarak Tempuh (KM)</span><b>{format_km(cur_feat.get('mileage_km', 0))}</b></div>
-                    <div class="listing-spec"><span>Kapasitas Mesin &amp; BBM</span><b>{cc_val:,} cc · {cur_feat.get('fuel_type', '-')}</b></div>
-                    <div class="listing-spec"><span>Tipe Bodi &amp; Warna</span><b>{cur_feat.get('body_type', '-')} · {cur_feat.get('color', '-')}</b></div>
-                    <div class="listing-spec"><span>Segmen Pasar (K-Means)</span><b>{cur_feat.get('market_segment', '-')}</b></div>
-                    <div class="listing-spec" style="border-bottom:none;"><span>Lokasi &amp; Penjual</span><b>{cur_feat.get('location', '-')} ({cur_feat.get('seller_type', '-')})</b></div>
+                    <div class="listing-spec"><span>Kapasitas Mesin &amp; BBM</span><b>{cc_val:,} cc \u00b7 {spec_fuel}</b></div>
+                    <div class="listing-spec"><span>Tipe Bodi &amp; Warna</span><b>{spec_body} \u00b7 {spec_color}</b></div>
+                    <div class="listing-spec"><span>Segmen Pasar (K-Means)</span><b>{spec_segment}</b></div>
+                    <div class="listing-spec" style="border-bottom:none;"><span>Lokasi &amp; Penjual</span><b>{spec_location} ({spec_seller})</b></div>
                 </div>
                 """.replace(",", "."),
                 unsafe_allow_html=True,
@@ -740,7 +753,7 @@ if input_mode == "Cari Mobil Sesuai Budget":
                 height=285,
             )
             comp_opts = [
-                f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])} · {r.get('location_display','')}"
+                f"{r.get('make','')} {r.get('model','')} ({int(r['year']) if pd.notna(r.get('year')) else '-'}) - {format_rupiah_compact(r['price'])} \u00b7 {r.get('location_display','')}"
                 for _, r in comparables.iterrows()
             ]
             if comp_opts:
@@ -754,5 +767,3 @@ if input_mode == "Cari Mobil Sesuai Budget":
                     chosen_comp_row = comparables.iloc[comp_opts.index(pick_comp)]
                     st.session_state["check_selected_features"] = _row_to_feature_dict(chosen_comp_row)
                     st.rerun()
-        else:
-            st.caption("Belum ada unit pembanding dengan tahun/KM berdekatan untuk model ini.")
