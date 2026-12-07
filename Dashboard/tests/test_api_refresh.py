@@ -27,7 +27,9 @@ def test_api_validation_error_body_is_reported(monkeypatch):
             fetch_datawebot("https://www.olx.co.id/jakarta-dki_g2000007/mobil-bekas_c198/q-mobil", max_pages=1)
 
 
-def test_safe_refresh_snapshot_persists_valid_response(tmp_path):
+def test_safe_refresh_snapshot_persists_valid_response(tmp_path, monkeypatch):
+    # Ensure the test does not depend on a developer-local .env API key.
+    monkeypatch.setenv("DATAWEBOT_API_KEY", "test-key")
     mock_response = Mock()
     mock_response.raise_for_status.return_value = None
     mock_response.json.return_value = {
