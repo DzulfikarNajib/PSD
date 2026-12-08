@@ -329,7 +329,7 @@ with top_right:
                 st.markdown(
                     '<div class="am-home-card-hdr">'
                     '<div class="am-home-card-title">Sebaran Mobil Berdasarkan Tahun Produksi</div>'
-                    f'<div class="am-home-card-sub">Komposisi jumlah unit dari &lt;2015 hingga keluaran terbaru (median tahun {med_year})</div>'
+                    f'<div class="am-home-card-sub">Komposisi jumlah unit dari sebelum 2015 (&lt;2015) hingga keluaran terbaru (median tahun {med_year})</div>'
                     '</div>',
                     unsafe_allow_html=True,
                 )
